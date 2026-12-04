@@ -20,7 +20,7 @@ Live page: https://ianrastall.github.io/large-image-finder/
 
 - This is not a whole-web search. Google's image search API is closed to new customers and ends on 1 January 2027, so the page uses open collections and free APIs.
 - Openverse limits anonymous searches to roughly the first 240 results per query and about one request per second. Smithsonian's DEMO_KEY allows about 30 requests an hour per IP; Pexels allows 200 an hour and Unsplash 50 an hour on a new key.
-- Smithsonian downloads are capped at 3000 px on the long side.
+- Smithsonian natural-history specimen scans are skipped; they matched place names in searches and buried real results.
 - Not included: Art Institute of Chicago (its API refused requests from this page), Library of Congress (search returns thumbnails only and is slow), Rijksmuseum (several requests per object), Flickr (API keys now need a Pro account), Pixabay (full size needs approval).
 - Largest-first applies to the results scanned so far, because neither source can sort by file size.
 - Licences vary per image. Check the source page before reuse.

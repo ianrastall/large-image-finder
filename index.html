@@ -286,10 +286,13 @@ async function metBatch(st, ss, want) {
   while (got < want && !ss.done && alive(st)) {
     const limit = Math.min(50, want - got);
     const p = new URLSearchParams({ q: st.q, hasImages: 'true', limit: String(limit), offset: String(ss.next) });
-    const j = await getJSON('https://collectionapi.metmuseum.org/public/collection/v1.1/search?' + p);
+    const url = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search?' + p;
+    let j;
+    try { j = await getJSON(url); }
+    catch (e) { await sleep(2000); if (!alive(st)) return; j = await getJSON(url); } // the Met throttles bursts; retry once
     if (!alive(st)) return;
     const ids = j.objectIDs || [];
-    await pool(ids, 6, async id => {
+    await pool(ids, 3, async id => {
       if (!alive(st)) return;
       let o;
       try { o = await getJSON('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + id); } catch (e) { return; }
@@ -372,6 +375,7 @@ async function siBatch(st, ss, want) {
       const c = row.content || {};
       const dnr = c.descriptiveNonRepeating || {};
       const media = (dnr.online_media && dnr.online_media.media) || [];
+      if (/^NMNH/.test(dnr.unit_code || '')) continue; // natural-history specimen scans
       const name = c.freetext && c.freetext.name && c.freetext.name[0] && c.freetext.name[0].content;
       for (const m of media) {
         if (m.type !== 'Images' || !m.usage || m.usage.access !== 'CC0') continue;
