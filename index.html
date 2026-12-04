@@ -1,21 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Large Image Finder</title>
+<script>try{if(localStorage.getItem("lif.theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#101a3a);--ink:light-dark(#0b1630,#e8ecf6);--muted:light-dark(#55607a,#9aa6c4);--line:light-dark(#d6dbe8,#22305a);--band:#0b1f4b;--accent:#e0115f;--well:light-dark(#e4e8f1,#0a1330)}
+:root{color-scheme:dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#101a3a);--ink:light-dark(#0b1630,#e8ecf6);--muted:light-dark(#55607a,#9aa6c4);--line:light-dark(#d6dbe8,#22305a);--band:#0b1f4b;--accent:#e0115f;--well:light-dark(#e4e8f1,#0a1330);--link:light-dark(#b00c4a,#ff7aa8);--field:light-dark(#ffffff,#0a1330)}
+:root[data-theme=light]{color-scheme:light}
+a{color:var(--link)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 button,input,select{font:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 header{background:var(--band);color:#fff;padding:clamp(20px,3vw,36px) max(4vw,16px)}
 h1{margin:0 0 4px;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.theme{flex:none;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #3a4f8f;background:transparent;color:#dbe2f5;font-size:14px;cursor:pointer}
 .sub{margin:0 0 18px;color:#b9c4e4;max-width:70ch}
 form{display:flex;flex-wrap:wrap;gap:10px}
-#q{flex:1 1 320px;height:48px;padding:0 14px;border-radius:8px;border:2px solid transparent;background:#fff;color:#0b1630;font-size:17px}
+#q{flex:1 1 320px;height:48px;padding:0 14px;border-radius:8px;border:1px solid light-dark(transparent,#34478a);background:var(--field);color:var(--ink);font-size:17px}
 .go{height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
 .opts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:15px;color:#dbe2f5;align-items:center}
 .opts label{display:inline-flex;gap:7px;align-items:center;min-height:32px;cursor:pointer}
@@ -50,7 +56,7 @@ footer p{margin:0 0 8px;max-width:95ch}
 </head>
 <body>
 <header>
-  <h1>Large Image Finder</h1>
+  <div class="top"><h1>Large Image Finder</h1><button class="theme" id="theme" type="button">Light mode</button></div>
   <p class="sub">Searches openly licensed image collections, checks that each full-size file can actually be fetched, hides the ones that can't, and lists the rest largest first.</p>
   <form id="f" autocomplete="off">
     <input id="q" type="search" placeholder="Search images, e.g. lighthouse at night" aria-label="Search terms" required>
@@ -92,6 +98,7 @@ footer p{margin:0 0 8px;max-width:95ch}
   <p>Sources: Wikimedia Commons (api.php) and Openverse (api.openverse.org), both queried directly from this page with no key. Openverse limits anonymous searches to roughly the first 240 results and about one request per second.</p>
   <p>"Downloadable" means the full-size original answered a request from this page with an image response. With "Only one-click downloads" on, it also means the host allows the Download button to save it directly. Sorting is by pixel count, then file size, across everything scanned so far; Load more scans further and re-sorts.</p>
   <p>Licences vary per image (CC0, CC BY, CC BY-SA and others). Check the licence and source page before reuse.</p>
+  <p>If this software saved you a few hours of work, or is something you would have paid $5 for, consider throwing something my way: <a href="https://ko-fi.com/ianrastall" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>.</p>
 </footer>
 
 <script>
@@ -463,6 +470,16 @@ els.more.addEventListener('click', run);
 els.min.addEventListener('change', () => { saveSettings(); scheduleRender(); });
 els.scan.addEventListener('change', saveSettings);
 for (const c of [els.srcC, els.srcO, els.strict]) c.addEventListener('change', () => { saveSettings(); if (S && els.q.value.trim()) startSearch(); });
+
+const themeBtn = $('#theme');
+const syncTheme = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'; };
+themeBtn.addEventListener('click', () => {
+  const light = document.documentElement.dataset.theme !== 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  try { if (light) localStorage.setItem('lif.theme', 'light'); else localStorage.removeItem('lif.theme'); } catch (e) { /* storage unavailable */ }
+  syncTheme();
+});
+syncTheme();
 
 loadSettings();
 els.q.focus();
