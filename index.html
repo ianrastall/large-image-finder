@@ -66,7 +66,7 @@ header a{color:#ffb3cf}
 <body>
 <header>
   <div class="top"><h1>Large Image Finder</h1><button class="theme" id="theme" type="button">Light mode</button></div>
-  <p class="sub">Searches open image collections from museums, NASA, Wikimedia, Openverse and (with a free key) Pexels and Unsplash. Checks each full-size file, hides what can't be fetched, and lists the rest largest first.</p>
+  <p class="sub">Searches open image collections from museums, NASA, Wikimedia, Openverse and (with a free key) Unsplash. Checks each full-size file, hides what can't be fetched, and lists the rest largest first.</p>
   <form id="f" autocomplete="off">
     <input id="q" type="search" placeholder="Search images, e.g. lighthouse at night" aria-label="Search terms" required>
     <button class="go" type="submit">Search</button>
@@ -96,11 +96,10 @@ header a{color:#ffb3cf}
   <details class="keys">
     <summary>API keys (optional)</summary>
     <div class="keyrow">
-      <label>Pexels API key <input id="kPexels" type="text" autocomplete="off" spellcheck="false" placeholder="Free from pexels.com/api"></label>
       <label>Unsplash access key <input id="kUnsplash" type="text" autocomplete="off" spellcheck="false" placeholder="Free from unsplash.com/developers"></label>
       <label>Smithsonian (api.data.gov) key <input id="kSi" type="text" autocomplete="off" spellcheck="false" placeholder="Blank uses DEMO_KEY, about 30 requests an hour"></label>
     </div>
-    <p class="keynote">Keys are kept only in this browser's local storage and sent only to their own service. Sign up: <a href="https://www.pexels.com/api/" target="_blank" rel="noopener">Pexels</a>, <a href="https://unsplash.com/developers" target="_blank" rel="noopener">Unsplash</a>, <a href="https://api.data.gov/signup/" target="_blank" rel="noopener">api.data.gov</a>.</p>
+    <p class="keynote">Keys are kept only in this browser's local storage and sent only to their own service. Sign up: <a href="https://unsplash.com/developers" target="_blank" rel="noopener">Unsplash</a>, <a href="https://api.data.gov/signup/" target="_blank" rel="noopener">api.data.gov</a>.</p>
   </details>
 </header>
 
@@ -112,16 +111,16 @@ header a{color:#ffb3cf}
 </main>
 
 <footer>
-  <p>Sources, all queried directly from this page: Wikimedia Commons, Openverse, The Metropolitan Museum of Art, Cleveland Museum of Art, SMK (National Gallery of Denmark), Smithsonian Open Access and the NASA Image and Video Library need no key (Smithsonian uses the shared DEMO_KEY unless you add your own). Pexels and Unsplash need a free key. When a museum or NASA is searched directly, Openverse skips its copies of that collection to avoid duplicates.</p>
+  <p>Sources, all queried directly from this page: Wikimedia Commons, Openverse, The Metropolitan Museum of Art, Cleveland Museum of Art, SMK (National Gallery of Denmark), Smithsonian Open Access and the NASA Image and Video Library need no key (Smithsonian uses the shared DEMO_KEY unless you add your own). Unsplash needs a free key. When a museum or NASA is searched directly, Openverse skips its copies of that collection to avoid duplicates.</p>
   <p>Every file is checked before it is shown. Download saves the file in one click where the host allows it. Cleveland and NASA files, and Openverse files when the strict check is off, come from servers that block one-click saving: they get an Open file button instead, which opens the file (or downloads it, for TIFFs) in a new tab. Sizes are pixel counts from the source or measured from the file; sorting is by pixel count, then file size, across everything scanned so far.</p>
-  <p>Licences vary per image (CC0, public domain, CC BY, CC BY-SA, Pexels and Unsplash licences and others). Check the source page before reuse.</p>
+  <p>Licences vary per image (CC0, public domain, CC BY, CC BY-SA, Unsplash licence and others). Check the source page before reuse.</p>
   <p>If this software saved you a few hours of work, or is something you would have paid $5 for, consider throwing something my way: <a href="https://ko-fi.com/ianrastall" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>.</p>
 </footer>
 
 <script>
 {
 const $ = s => document.querySelector(s);
-const els = { form: $('#f'), q: $('#q'), srcs: $('#srcs'), min: $('#min'), scan: $('#scan'), strict: $('#strict'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty'), kPexels: $('#kPexels'), kUnsplash: $('#kUnsplash'), kSi: $('#kSi') };
+const els = { form: $('#f'), q: $('#q'), srcs: $('#srcs'), min: $('#min'), scan: $('#scan'), strict: $('#strict'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty'), kUnsplash: $('#kUnsplash'), kSi: $('#kSi') };
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'image/avif': 'avif' };
 const OV_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp' };
@@ -432,29 +431,6 @@ async function nasaBatch(st, ss, want) {
   }
 }
 
-async function pexelsBatch(st, ss, want) {
-  if (!st.keys.pexels) { ss.done = true; throw new Error('needs a free API key (see API keys)'); }
-  let got = 0;
-  while (got < want && !ss.done && alive(st)) {
-    const p = new URLSearchParams({ query: st.q, per_page: '80', page: String(ss.next) });
-    const j = await getJSON('https://api.pexels.com/v1/search?' + p, { Authorization: st.keys.pexels });
-    if (!alive(st)) return;
-    const photos = j.photos || [];
-    for (const x of photos) {
-      const src = x.src || {};
-      if (!src.original) continue;
-      add(st, {
-        source: 'Pexels', title: x.alt || '', creator: x.photographer || '',
-        url: src.original, thumb: src.medium || src.large || '', width: num(x.width), height: num(x.height), bytes: 0,
-        mime: 'image/jpeg', license: 'Pexels License', page: x.url || '', trusted: true
-      });
-    }
-    got += photos.length;
-    if (!photos.length || !j.next_page) ss.done = true;
-    else ss.next++;
-  }
-}
-
 async function unsplashBatch(st, ss, want) {
   if (!st.keys.unsplash) { ss.done = true; throw new Error('needs a free access key (see API keys)'); }
   const hdr = { Authorization: 'Client-ID ' + st.keys.unsplash, 'Accept-Version': 'v1' };
@@ -490,7 +466,6 @@ const SOURCES = [
   { id: 'smk', name: 'SMK', on: true, start: 0, ov: ['smk'], run: smkBatch },
   { id: 'si', name: 'Smithsonian', on: true, start: 0, ov: SI_OV, run: siBatch },
   { id: 'nasa', name: 'NASA', on: true, start: 1, ov: ['nasa'], run: nasaBatch },
-  { id: 'pexels', name: 'Pexels', on: false, start: 1, run: pexelsBatch },
   { id: 'unsplash', name: 'Unsplash', on: false, start: 1, run: unsplashBatch }
 ];
 const boxes = {};
@@ -504,7 +479,7 @@ for (const s of SOURCES) {
 }
 
 /* ---------- settings ---------- */
-function readKeys() { return { pexels: els.kPexels.value.trim(), unsplash: els.kUnsplash.value.trim(), si: els.kSi.value.trim() }; }
+function readKeys() { return { unsplash: els.kUnsplash.value.trim(), si: els.kSi.value.trim() }; }
 function saveSettings() {
   try {
     const src = {};
@@ -524,7 +499,7 @@ function loadSettings() {
       if (v.scan) els.scan.value = v.scan;
     }
     const k = JSON.parse(localStorage.getItem('lif.keys') || 'null');
-    if (k) { els.kPexels.value = k.pexels || ''; els.kUnsplash.value = k.unsplash || ''; els.kSi.value = k.si || ''; }
+    if (k) { els.kUnsplash.value = k.unsplash || ''; els.kSi.value = k.si || ''; }
   } catch (e) { /* storage unavailable */ }
 }
 
@@ -756,7 +731,7 @@ els.form.addEventListener('submit', e => { e.preventDefault(); saveSettings(); s
 els.more.addEventListener('click', run);
 els.min.addEventListener('change', () => { saveSettings(); scheduleRender(); });
 els.scan.addEventListener('change', saveSettings);
-for (const k of [els.kPexels, els.kUnsplash, els.kSi]) k.addEventListener('change', saveSettings);
+for (const k of [els.kUnsplash, els.kSi]) k.addEventListener('change', saveSettings);
 for (const c of [...Object.values(boxes), els.strict]) c.addEventListener('change', () => { saveSettings(); if (S && els.q.value.trim()) startSearch(); });
 
 const themeBtn = $('#theme');

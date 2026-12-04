@@ -36,7 +36,6 @@ Each source is an entry in `SOURCES` with a batch function `(st, ss, want)`. Res
 | SMK | `api.smk.dk/api/v1/art/search/` | yes | `image_native` download URL with sizes |
 | Smithsonian | `api.si.edu/openaccess/api/v1.0/search`, `api_key` | yes (no content-type on HEAD) | DEMO_KEY default; resource sizes match the files; natural-history (`NMNH*`) specimen units skipped |
 | NASA | `images-api.nasa.gov/search` | no | canonical `~orig` link with sizes |
-| Pexels | `api.pexels.com/v1/search`, `Authorization: key` | yes | user key |
 | Unsplash | `api.unsplash.com/search/photos`, `Client-ID` | yes | user key; `download_location` is pinged on download (API guideline) |
 
 - When a direct source is enabled, its Openverse copies are excluded with `excluded_source` (names from `/v1/images/stats/`).
