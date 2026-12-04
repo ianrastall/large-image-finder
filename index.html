@@ -289,12 +289,16 @@ async function metBatch(st, ss, want) {
     const url = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search?' + p;
     let j;
     try { j = await getJSON(url); }
-    catch (e) { await sleep(2000); if (!alive(st)) return; j = await getJSON(url); } // the Met throttles bursts; retry once
+    catch (e) {
+      await sleep(3000); if (!alive(st)) return; // the Met blocks bursts of requests for a while; retry once
+      try { j = await getJSON(url); } catch (e2) { throw new Error("the Met's server is refusing requests from this connection for now; try again later"); }
+    }
     if (!alive(st)) return;
     const ids = j.objectIDs || [];
-    await pool(ids, 3, async id => {
+    await pool(ids, 2, async id => {
       if (!alive(st)) return;
       let o;
+      await sleep(250); // keep well under the Met's burst limit
       try { o = await getJSON('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + id); } catch (e) { return; }
       if (!alive(st) || !o || !o.isPublicDomain || !o.primaryImage) return;
       add(st, {

@@ -31,7 +31,7 @@ Each source is an entry in `SOURCES` with a batch function `(st, ss, want)`. Res
 |---|---|---|---|
 | Wikimedia Commons | `commons.wikimedia.org/w/api.php`, `origin=*` | yes | generator search, namespace 6, `filetype:bitmap` |
 | Openverse | `api.openverse.org/v1/images/` | varies | anonymous: page size 20, about 240 deep, about 1 request/second |
-| The Met | `collectionapi.metmuseum.org/public/collection/v1.1/search` then `v1/objects/{id}` | yes | v1 search returns 410 since 2026-10-01; no dimensions, measured; throttles bursts, so 3 object requests at a time and one search retry |
+| The Met | `collectionapi.metmuseum.org/public/collection/v1.1/search` then `v1/objects/{id}` | yes | v1 search returns 410 since 2026-10-01; no dimensions, measured; blocks a connection for a while after bursts, so 2 object requests at a time with 250 ms spacing and one search retry |
 | Cleveland | `openaccess-api.clevelandart.org/api/artworks/` | no | `full` TIFF plus `print` JPEG with sizes |
 | SMK | `api.smk.dk/api/v1/art/search/` | yes | `image_native` download URL with sizes |
 | Smithsonian | `api.si.edu/openaccess/api/v1.0/search`, `api_key` | yes (no content-type on HEAD) | DEMO_KEY default; resource sizes match the files; natural-history (`NMNH*`) specimen units skipped |

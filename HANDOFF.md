@@ -21,6 +21,8 @@
 
 ## Unresolved
 
+- The Met blocked the test connection after the first live searches (6, then 3 object requests at a time). Now 2 at a time with 250 ms spacing; not yet confirmed live because the block was still in place.
+
 - Pexels and Unsplash adapters have not run with a real key.
 - Smithsonian DEMO_KEY is shared per IP at about 30 requests an hour.
 
