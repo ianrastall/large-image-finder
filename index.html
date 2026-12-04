@@ -52,19 +52,27 @@ main{padding:18px max(4vw,16px) 40px;max-width:1600px;margin:0 auto}
 #empty{padding:40px 0;color:var(--muted);text-align:center}
 footer{border-top:1px solid var(--line);padding:18px max(4vw,16px) 28px;color:var(--muted);font-size:13px;max-width:1600px;margin:0 auto}
 footer p{margin:0 0 8px;max-width:95ch}
+.srcs{margin-top:12px}
+.keys{margin-top:12px;font-size:14px;color:#dbe2f5}
+.keys summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+.keyrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.keyrow label{display:flex;flex-direction:column;gap:4px}
+.keyrow input{height:40px;padding:0 10px;border-radius:6px;border:1px solid #34478a;background:var(--field);color:var(--ink);font-size:16px}
+.keynote{margin:8px 0 0;color:#b9c4e4}
+header a{color:#ffb3cf}
+.acts a.primary{border:0;background:var(--accent);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>Large Image Finder</h1><button class="theme" id="theme" type="button">Light mode</button></div>
-  <p class="sub">Searches openly licensed image collections, checks that each full-size file can actually be fetched, hides the ones that can't, and lists the rest largest first.</p>
+  <p class="sub">Searches open image collections from museums, NASA, Wikimedia, Openverse and (with a free key) Pexels and Unsplash. Checks each full-size file, hides what can't be fetched, and lists the rest largest first.</p>
   <form id="f" autocomplete="off">
     <input id="q" type="search" placeholder="Search images, e.g. lighthouse at night" aria-label="Search terms" required>
     <button class="go" type="submit">Search</button>
   </form>
+  <div class="opts srcs" id="srcs" role="group" aria-label="Sources"></div>
   <div class="opts">
-    <label><input type="checkbox" id="srcC" checked> Wikimedia Commons</label>
-    <label><input type="checkbox" id="srcO" checked> Openverse</label>
     <label>Minimum size
       <select id="min">
         <option value="0">Any</option>
@@ -83,32 +91,43 @@ footer p{margin:0 0 8px;max-width:95ch}
         <option value="500">500</option>
       </select>
     </label>
-    <label title="When off, images whose host blocks direct saving are also shown if they load, and must be saved from the Original link."><input type="checkbox" id="strict" checked> Only one-click downloads</label>
+    <label title="When on, Openverse results are shown only if their host allows one-click download. When off, they are also shown if the image loads; save those from the Open file button."><input type="checkbox" id="strict" checked> Strict Openverse check</label>
   </div>
+  <details class="keys">
+    <summary>API keys (optional)</summary>
+    <div class="keyrow">
+      <label>Pexels API key <input id="kPexels" type="text" autocomplete="off" spellcheck="false" placeholder="Free from pexels.com/api"></label>
+      <label>Unsplash access key <input id="kUnsplash" type="text" autocomplete="off" spellcheck="false" placeholder="Free from unsplash.com/developers"></label>
+      <label>Smithsonian (api.data.gov) key <input id="kSi" type="text" autocomplete="off" spellcheck="false" placeholder="Blank uses DEMO_KEY, about 30 requests an hour"></label>
+    </div>
+    <p class="keynote">Keys are kept only in this browser's local storage and sent only to their own service. Sign up: <a href="https://www.pexels.com/api/" target="_blank" rel="noopener">Pexels</a>, <a href="https://unsplash.com/developers" target="_blank" rel="noopener">Unsplash</a>, <a href="https://api.data.gov/signup/" target="_blank" rel="noopener">api.data.gov</a>.</p>
+  </details>
 </header>
 
 <main>
   <div id="status" role="status" aria-live="polite">Enter a search to begin.</div>
   <div id="grid"></div>
-  <div id="empty" hidden>No downloadable images matched. Try other terms, a smaller minimum size, or turn off "Only one-click downloads".</div>
+  <div id="empty" hidden>No downloadable images matched. Try other terms, more sources, a smaller minimum size, or turn off "Strict Openverse check".</div>
   <button id="more" type="button" hidden>Load more</button>
 </main>
 
 <footer>
-  <p>Sources: Wikimedia Commons (api.php) and Openverse (api.openverse.org), both queried directly from this page with no key. Openverse limits anonymous searches to roughly the first 240 results and about one request per second.</p>
-  <p>"Downloadable" means the full-size original answered a request from this page with an image response. With "Only one-click downloads" on, it also means the host allows the Download button to save it directly. Sorting is by pixel count, then file size, across everything scanned so far; Load more scans further and re-sorts.</p>
-  <p>Licences vary per image (CC0, CC BY, CC BY-SA and others). Check the licence and source page before reuse.</p>
+  <p>Sources, all queried directly from this page: Wikimedia Commons, Openverse, The Metropolitan Museum of Art, Cleveland Museum of Art, SMK (National Gallery of Denmark), Smithsonian Open Access and the NASA Image and Video Library need no key (Smithsonian uses the shared DEMO_KEY unless you add your own). Pexels and Unsplash need a free key. When a museum or NASA is searched directly, Openverse skips its copies of that collection to avoid duplicates.</p>
+  <p>Every file is checked before it is shown. Download saves the file in one click where the host allows it. Cleveland and NASA files, and Openverse files when the strict check is off, come from servers that block one-click saving: they get an Open file button instead, which opens the file (or downloads it, for TIFFs) in a new tab. Sizes are pixel counts from the source or measured from the file; sorting is by pixel count, then file size, across everything scanned so far.</p>
+  <p>Licences vary per image (CC0, public domain, CC BY, CC BY-SA, Pexels and Unsplash licences and others). Check the source page before reuse.</p>
   <p>If this software saved you a few hours of work, or is something you would have paid $5 for, consider throwing something my way: <a href="https://ko-fi.com/ianrastall" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>.</p>
 </footer>
 
 <script>
 {
 const $ = s => document.querySelector(s);
-const els = { form: $('#f'), q: $('#q'), srcC: $('#srcC'), srcO: $('#srcO'), min: $('#min'), scan: $('#scan'), strict: $('#strict'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty') };
+const els = { form: $('#f'), q: $('#q'), srcs: $('#srcs'), min: $('#min'), scan: $('#scan'), strict: $('#strict'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty'), kPexels: $('#kPexels'), kUnsplash: $('#kUnsplash'), kSi: $('#kSi') };
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'image/avif': 'avif' };
 const OV_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp' };
+const SI_OV = ['air_and_space_museum', 'american_art_museum', 'american_history_museum', 'american_indian_museum', 'gardens', 'anacostia_museum', 'libraries', 'african_american_history_museum', 'african_art_museum', 'national_museum_of_natural_history', 'cooper_hewitt_museum', 'freer_gallery_of_art', 'hirshhorn_museum', 'portrait_gallery', 'postal_museum', 'zoo_and_conservation', 'institution_archives'].map(s => 'smithsonian_' + s);
 const LIMIT = 6;
+const BLOB_MAX = 400e6; // larger direct files are opened as links instead of buffered in memory
 const queue = [];
 let running = 0;
 let S = null;
@@ -117,6 +136,7 @@ let raf = 0;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const alive = st => st === S;
 const stripTags = s => String(s || '').replace(/<[^>]*>/g, '').trim();
+const num = v => Number(v) || 0;
 
 function fmtBytes(n) {
   if (!n) return '';
@@ -127,39 +147,33 @@ function fmtBytes(n) {
 }
 
 function fileName(it, type) {
-  let base = '';
-  try { base = decodeURIComponent(new URL(it.url).pathname.split('/').pop() || ''); } catch (e) { base = ''; }
+  let base = it.fname || '';
+  if (!base) { try { base = decodeURIComponent(new URL(it.url).pathname.split('/').pop() || ''); } catch (e) { base = ''; } }
   base = base.replace(/[\\/:*?"<>|]+/g, '_').trim() || 'image';
   if (!/\.[a-z0-9]{2,5}$/i.test(base)) base += '.' + (EXT[type] || EXT[it.mime] || 'jpg');
   return base;
 }
 
-/* ---------- settings ---------- */
-function saveSettings() {
-  try { localStorage.setItem('lif.settings', JSON.stringify({ c: els.srcC.checked, o: els.srcO.checked, min: els.min.value, scan: els.scan.value, strict: els.strict.checked })); } catch (e) { /* storage unavailable */ }
-}
-function loadSettings() {
-  try {
-    const v = JSON.parse(localStorage.getItem('lif.settings') || 'null');
-    if (!v) return;
-    els.srcC.checked = !!v.c; els.srcO.checked = !!v.o; els.strict.checked = v.strict !== false;
-    if (v.min) els.min.value = v.min;
-    if (v.scan) els.scan.value = v.scan;
-  } catch (e) { /* storage unavailable */ }
-}
-
 /* ---------- network helpers ---------- */
-async function getJSON(url) {
+async function getJSON(url, headers) {
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), 20000);
+  const t = setTimeout(() => ac.abort(), 25000);
   try {
-    const r = await fetch(url, { signal: ac.signal });
-    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    const r = await fetch(url, { signal: ac.signal, headers: headers || {} });
+    if (!r.ok) { const e = new Error(r.status === 429 ? 'rate limit reached; wait, then press Load more' : (r.status === 401 || r.status === 403) ? 'key missing or rejected' : 'HTTP ' + r.status); e.status = r.status; throw e; }
     return await r.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('timed out');
+    throw e;
   } finally { clearTimeout(t); }
 }
 
-// Checks that the full-size file answers with an image. ok:true means a direct (CORS) fetch works, so Download can save it.
+async function pool(list, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) await fn(list[i++]); }));
+}
+
+// ok:true means a direct (CORS) fetch works, so Download can save it in one click.
 async function probe(url) {
   for (const method of ['HEAD', 'GET']) {
     const ac = new AbortController();
@@ -174,7 +188,7 @@ async function probe(url) {
       const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
       const isImg = type.startsWith('image/');
       if (type && !isImg && !/octet-stream$/.test(type)) return { ok: false, reason: 'notimage' };
-      return { ok: true, type: isImg ? type : '', bytes: Number(r.headers.get('content-length')) || 0 };
+      return { ok: true, type: isImg ? type : '', bytes: num(r.headers.get('content-length')) };
     } catch (e) {
       if (e && e.name === 'AbortError') return { ok: false, reason: 'unreachable' };
       return { ok: false, reason: 'blocked' }; // CORS refusal or network failure
@@ -183,25 +197,38 @@ async function probe(url) {
   return { ok: false, reason: 'unreachable' };
 }
 
-function loadImage(url) {
+// Reads an image's real pixel size without CORS, stopping the transfer as soon as the size is known.
+function peekSize(url) {
   return new Promise(resolve => {
     const img = new Image();
-    const t = setTimeout(() => { img.src = ''; resolve(null); }, 30000);
+    let done = false;
+    const fin = v => {
+      if (done) return;
+      done = true; clearInterval(iv); clearTimeout(to);
+      img.onload = img.onerror = null;
+      img.removeAttribute('src');
+      resolve(v);
+    };
+    const size = () => img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null;
+    const iv = setInterval(() => { const s = size(); if (s) fin(s); }, 50);
+    const to = setTimeout(() => fin(null), 30000);
     img.referrerPolicy = 'no-referrer';
-    img.onload = () => { clearTimeout(t); resolve(img.naturalWidth ? { w: img.naturalWidth, h: img.naturalHeight } : null); };
-    img.onerror = () => { clearTimeout(t); resolve(null); };
+    img.onload = () => fin(size());
+    img.onerror = () => fin(null);
     img.src = url;
   });
 }
 
+const viewable = it => !/tiff?$/.test(it.mime || '') && !/\.tiff?(?:$|\?)/i.test(it.url);
+
 /* ---------- sources ---------- */
-async function commonsBatch(st, want) {
+async function commonsBatch(st, ss, want) {
   let got = 0;
-  while (got < want && !st.c.done && alive(st)) {
+  while (got < want && !ss.done && alive(st)) {
     const p = new URLSearchParams({
       action: 'query', format: 'json', formatversion: '2', origin: '*',
-      generator: 'search', gsrsearch: st.q + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '50', gsroffset: String(st.c.next),
-      prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName', iiurlwidth: '480'
+      generator: 'search', gsrsearch: st.q + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '50', gsroffset: String(ss.next),
+      prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName|Artist', iiurlwidth: '480'
     });
     const j = await getJSON('https://commons.wikimedia.org/w/api.php?' + p);
     if (!alive(st)) return;
@@ -209,28 +236,29 @@ async function commonsBatch(st, want) {
     for (const pg of pages) {
       const ii = pg.imageinfo && pg.imageinfo[0];
       if (!ii || !ii.url || !/^image\//.test(ii.mime || '') || /svg/.test(ii.mime)) continue;
+      const em = ii.extmetadata || {};
       add(st, {
-        key: 'c' + pg.pageid, source: 'Wikimedia Commons', title: String(pg.title || '').replace(/^File:/, ''),
+        source: 'Wikimedia Commons', title: String(pg.title || '').replace(/^File:/, ''), creator: stripTags(em.Artist && em.Artist.value).slice(0, 80),
         url: ii.url, thumb: ii.thumburl || '', width: ii.width || 0, height: ii.height || 0, bytes: ii.size || 0, mime: ii.mime,
-        license: stripTags(ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value), page: ii.descriptionurl || ''
+        license: stripTags(em.LicenseShortName && em.LicenseShortName.value), page: ii.descriptionurl || '', trusted: true
       });
     }
     got += pages.length;
-    if (pages.length && j.continue && j.continue.gsroffset != null) st.c.next = j.continue.gsroffset;
-    else st.c.done = true;
+    if (pages.length && j.continue && j.continue.gsroffset != null) ss.next = j.continue.gsroffset;
+    else ss.done = true;
   }
 }
 
-async function openverseBatch(st, want) {
+async function openverseBatch(st, ss, want) {
   let got = 0;
-  while (got < want && !st.o.done && alive(st)) {
-    const p = new URLSearchParams({ q: st.q, page: String(st.o.next), page_size: '20', mature: 'false' });
-    if (st.useC) p.set('excluded_source', 'wikimedia'); // Commons is queried directly
+  const excluded = SOURCES.filter(s => st.on.includes(s.id) && s.ov).flatMap(s => s.ov);
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ q: st.q, page: String(ss.next), page_size: '20', mature: 'false' });
+    if (excluded.length) p.set('excluded_source', excluded.join(','));
     let j;
     try { j = await getJSON('https://api.openverse.org/v1/images/?' + p); }
     catch (e) {
-      if (e.status === 429) throw new Error('rate limit reached; wait a minute, then press Load more');
-      if ([400, 401, 403].includes(e.status) && st.o.next > 1) { st.o.done = true; break; } // anonymous depth limit
+      if ([400, 401, 403].includes(e.status) && ss.next > 1) { ss.done = true; break; } // anonymous depth limit
       throw e;
     }
     if (!alive(st)) return;
@@ -241,16 +269,255 @@ async function openverseBatch(st, want) {
       if (ft === 'svg' || !x.url) continue;
       const lic = String(x.license || '').toLowerCase();
       add(st, {
-        key: 'o' + x.id, source: 'Openverse' + (x.source ? ' / ' + x.source : ''), title: x.title || '',
+        source: 'Openverse' + (x.source ? ' / ' + x.source : ''), title: x.title || '', creator: x.creator || '',
         url: x.url, thumb: x.thumbnail || '', width: x.width || 0, height: x.height || 0, bytes: x.filesize || 0, mime: OV_TYPES[ft] || '',
         license: lic ? (lic === 'cc0' || lic === 'pdm' ? lic.toUpperCase() : 'CC ' + lic.toUpperCase()) + (x.license_version ? ' ' + x.license_version : '') : '',
-        page: x.foreign_landing_url || ''
+        page: x.foreign_landing_url || '', trusted: false
       });
     }
     got += res.length;
-    if (!res.length || st.o.next >= (j.page_count || 0)) st.o.done = true;
-    else { st.o.next++; await sleep(1100); }
+    if (!res.length || ss.next >= (j.page_count || 0)) ss.done = true;
+    else { ss.next++; await sleep(1100); }
   }
+}
+
+async function metBatch(st, ss, want) {
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const limit = Math.min(50, want - got);
+    const p = new URLSearchParams({ q: st.q, hasImages: 'true', limit: String(limit), offset: String(ss.next) });
+    const j = await getJSON('https://collectionapi.metmuseum.org/public/collection/v1.1/search?' + p);
+    if (!alive(st)) return;
+    const ids = j.objectIDs || [];
+    await pool(ids, 6, async id => {
+      if (!alive(st)) return;
+      let o;
+      try { o = await getJSON('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + id); } catch (e) { return; }
+      if (!alive(st) || !o || !o.isPublicDomain || !o.primaryImage) return;
+      add(st, {
+        source: 'The Met', title: o.title || '', creator: o.artistDisplayName || '',
+        url: o.primaryImage, thumb: o.primaryImageSmall || '', width: 0, height: 0, bytes: 0, mime: 'image/jpeg',
+        license: 'CC0', page: o.objectURL || '', trusted: true
+      });
+    });
+    got += ids.length;
+    ss.next += ids.length;
+    if (!ids.length || ss.next >= num(j.total)) ss.done = true;
+  }
+}
+
+async function cmaBatch(st, ss, want) {
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const limit = Math.min(100, want - got);
+    const p = new URLSearchParams({ q: st.q, has_image: '1', cc0: '1', limit: String(limit), skip: String(ss.next) });
+    const j = await getJSON('https://openaccess-api.clevelandart.org/api/artworks/?' + p);
+    if (!alive(st)) return;
+    const data = j.data || [];
+    for (const a of data) {
+      const im = a.images || {};
+      const best = im.full && im.full.url ? im.full : im.print;
+      if (!best || !best.url) continue;
+      const isFull = best === im.full;
+      add(st, {
+        source: 'Cleveland Museum of Art', title: a.title || '', creator: (a.creators && a.creators[0] && a.creators[0].description) || '',
+        url: best.url, thumb: (im.web && im.web.url) || '', width: num(best.width), height: num(best.height), bytes: num(best.filesize),
+        mime: isFull ? 'image/tiff' : 'image/jpeg', license: 'CC0', page: a.url || '', trusted: true,
+        alt: isFull && im.print && im.print.url ? { url: im.print.url, label: 'JPEG ' + num(im.print.width) + ' px' } : null
+      });
+    }
+    got += data.length;
+    ss.next += data.length;
+    if (!data.length || ss.next >= num(j.info && j.info.total)) ss.done = true;
+  }
+}
+
+async function smkBatch(st, ss, want) {
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const rows = Math.min(100, want - got);
+    const p = new URLSearchParams({ keys: st.q, filters: '[has_image:true],[public_domain:true]', offset: String(ss.next), rows: String(rows), lang: 'en' });
+    const j = await getJSON('https://api.smk.dk/api/v1/art/search/?' + p);
+    if (!alive(st)) return;
+    const items = j.items || [];
+    for (const a of items) {
+      if (!a.image_native) continue;
+      const pr = a.production && a.production[0];
+      add(st, {
+        source: 'SMK', title: (a.titles && a.titles[0] && a.titles[0].title) || '', creator: (pr && pr.creator) || '',
+        url: a.image_native, thumb: a.image_thumbnail || '', width: num(a.image_width), height: num(a.image_height), bytes: num(a.image_size),
+        mime: 'image/jpeg', license: 'Public domain', page: a.frontend_url || '', trusted: true,
+        fname: (a.object_number || 'smk-image').replace(/[^\w.-]+/g, '_') + '.jpg'
+      });
+    }
+    got += items.length;
+    ss.next += items.length;
+    if (!items.length || ss.next >= num(j.found)) ss.done = true;
+  }
+}
+
+async function siBatch(st, ss, want) {
+  let got = 0;
+  const key = st.keys.si || 'DEMO_KEY';
+  while (got < want && !ss.done && alive(st)) {
+    const rows = Math.min(100, want - got);
+    const p = new URLSearchParams({ q: st.q + ' AND online_media_type:"Images"', start: String(ss.next), rows: String(rows), api_key: key });
+    let j;
+    try { j = await getJSON('https://api.si.edu/openaccess/api/v1.0/search?' + p); }
+    catch (e) { if (e.status === 429) throw new Error('hourly limit reached' + (st.keys.si ? '' : ' for DEMO_KEY; add your own free key under API keys')); throw e; }
+    if (!alive(st)) return;
+    const r = j.response || {};
+    const list = r.rows || [];
+    for (const row of list) {
+      const c = row.content || {};
+      const dnr = c.descriptiveNonRepeating || {};
+      const media = (dnr.online_media && dnr.online_media.media) || [];
+      const name = c.freetext && c.freetext.name && c.freetext.name[0] && c.freetext.name[0].content;
+      for (const m of media) {
+        if (m.type !== 'Images' || !m.usage || m.usage.access !== 'CC0') continue;
+        const rs = m.resources || [];
+        const res = rs.find(x => /High-resolution JPEG/i.test(x.label)) || rs.find(x => /TIFF/i.test(x.label));
+        const screen = rs.find(x => /Screen/i.test(x.label));
+        const url = (res && res.url) || m.content;
+        if (!url) continue;
+        add(st, {
+          source: 'Smithsonian' + (dnr.data_source ? ' / ' + dnr.data_source : ''), title: row.title || '', creator: name || '',
+          url, thumb: (screen && screen.url) || m.thumbnail || '', width: num(res && res.width), height: num(res && res.height), bytes: 0,
+          mime: res && /TIFF/i.test(res.label) ? 'image/tiff' : 'image/jpeg', license: 'CC0', page: dnr.record_link || dnr.guid || '', trusted: true,
+          fname: (m.idsId || 'smithsonian-image') + (res && /TIFF/i.test(res.label) ? '.tif' : '.jpg')
+        });
+      }
+    }
+    got += list.length;
+    ss.next += list.length;
+    if (!list.length || ss.next >= num(r.rowCount)) ss.done = true;
+  }
+}
+
+async function nasaBatch(st, ss, want) {
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ q: st.q, media_type: 'image', page: String(ss.next), page_size: '100' });
+    const j = await getJSON('https://images-api.nasa.gov/search?' + p);
+    if (!alive(st)) return;
+    const col = j.collection || {};
+    const items = col.items || [];
+    for (const x of items) {
+      const d = (x.data && x.data[0]) || {};
+      const links = (x.links || []).filter(l => l.render === 'image');
+      const canon = links.find(l => l.rel === 'canonical');
+      const sized = links.filter(l => l.width).sort((a, b) => b.width * b.height - a.width * a.height);
+      const best = canon && (canon.width || !/\.tiff?$/i.test(canon.href)) ? canon : sized[0];
+      if (!best) continue;
+      const prev = links.find(l => l.rel === 'preview');
+      add(st, {
+        source: 'NASA' + (d.center ? ' / ' + d.center : ''), title: d.title || '', creator: d.photographer || d.secondary_creator || '',
+        url: best.href, thumb: (prev && prev.href) || '', width: num(best.width), height: num(best.height), bytes: num(best.size),
+        mime: /\.tiff?$/i.test(best.href) ? 'image/tiff' : /\.png$/i.test(best.href) ? 'image/png' : 'image/jpeg',
+        license: 'NASA media (generally public domain)', page: d.nasa_id ? 'https://images.nasa.gov/details/' + encodeURIComponent(d.nasa_id) : '', trusted: true
+      });
+    }
+    got += items.length;
+    const next = (col.links || []).some(l => l.rel === 'next');
+    if (!items.length || !next) ss.done = true;
+    else ss.next++;
+  }
+}
+
+async function pexelsBatch(st, ss, want) {
+  if (!st.keys.pexels) { ss.done = true; throw new Error('needs a free API key (see API keys)'); }
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ query: st.q, per_page: '80', page: String(ss.next) });
+    const j = await getJSON('https://api.pexels.com/v1/search?' + p, { Authorization: st.keys.pexels });
+    if (!alive(st)) return;
+    const photos = j.photos || [];
+    for (const x of photos) {
+      const src = x.src || {};
+      if (!src.original) continue;
+      add(st, {
+        source: 'Pexels', title: x.alt || '', creator: x.photographer || '',
+        url: src.original, thumb: src.medium || src.large || '', width: num(x.width), height: num(x.height), bytes: 0,
+        mime: 'image/jpeg', license: 'Pexels License', page: x.url || '', trusted: true
+      });
+    }
+    got += photos.length;
+    if (!photos.length || !j.next_page) ss.done = true;
+    else ss.next++;
+  }
+}
+
+async function unsplashBatch(st, ss, want) {
+  if (!st.keys.unsplash) { ss.done = true; throw new Error('needs a free access key (see API keys)'); }
+  const hdr = { Authorization: 'Client-ID ' + st.keys.unsplash, 'Accept-Version': 'v1' };
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ query: st.q, per_page: '30', page: String(ss.next) });
+    const j = await getJSON('https://api.unsplash.com/search/photos?' + p, hdr);
+    if (!alive(st)) return;
+    const res = j.results || [];
+    for (const x of res) {
+      const u = x.urls || {};
+      if (!u.full) continue;
+      const dl = x.links && x.links.download_location;
+      add(st, {
+        source: 'Unsplash', title: x.alt_description || x.description || '', creator: (x.user && x.user.name) || '',
+        url: u.full, thumb: u.small || '', width: num(x.width), height: num(x.height), bytes: 0,
+        mime: 'image/jpeg', license: 'Unsplash License', page: (x.links && x.links.html) || '', trusted: true,
+        fname: 'unsplash-' + x.id + '.jpg',
+        ping: dl ? dl + (dl.includes('?') ? '&' : '?') + 'client_id=' + encodeURIComponent(st.keys.unsplash) : ''
+      });
+    }
+    got += res.length;
+    if (!res.length || ss.next >= num(j.total_pages)) ss.done = true;
+    else ss.next++;
+  }
+}
+
+const SOURCES = [
+  { id: 'commons', name: 'Wikimedia Commons', on: true, start: 0, ov: ['wikimedia'], run: commonsBatch },
+  { id: 'openverse', name: 'Openverse', on: true, start: 1, run: openverseBatch },
+  { id: 'met', name: 'The Met', on: true, start: 0, ov: ['met'], run: metBatch },
+  { id: 'cma', name: 'Cleveland Museum of Art', on: true, start: 0, ov: ['clevelandmuseum'], run: cmaBatch },
+  { id: 'smk', name: 'SMK', on: true, start: 0, ov: ['smk'], run: smkBatch },
+  { id: 'si', name: 'Smithsonian', on: true, start: 0, ov: SI_OV, run: siBatch },
+  { id: 'nasa', name: 'NASA', on: true, start: 1, ov: ['nasa'], run: nasaBatch },
+  { id: 'pexels', name: 'Pexels', on: false, start: 1, run: pexelsBatch },
+  { id: 'unsplash', name: 'Unsplash', on: false, start: 1, run: unsplashBatch }
+];
+const boxes = {};
+for (const s of SOURCES) {
+  const lab = document.createElement('label');
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.id = 'src-' + s.id; cb.checked = s.on;
+  lab.append(cb, ' ' + s.name);
+  els.srcs.append(lab);
+  boxes[s.id] = cb;
+}
+
+/* ---------- settings ---------- */
+function readKeys() { return { pexels: els.kPexels.value.trim(), unsplash: els.kUnsplash.value.trim(), si: els.kSi.value.trim() }; }
+function saveSettings() {
+  try {
+    const src = {};
+    for (const s of SOURCES) src[s.id] = boxes[s.id].checked;
+    localStorage.setItem('lif.settings', JSON.stringify({ src, min: els.min.value, scan: els.scan.value, strict: els.strict.checked }));
+    localStorage.setItem('lif.keys', JSON.stringify(readKeys()));
+  } catch (e) { /* storage unavailable */ }
+}
+function loadSettings() {
+  try {
+    const v = JSON.parse(localStorage.getItem('lif.settings') || 'null');
+    if (v) {
+      if (v.src) { for (const s of SOURCES) if (typeof v.src[s.id] === 'boolean') boxes[s.id].checked = v.src[s.id]; }
+      else { boxes.commons.checked = v.c !== false; boxes.openverse.checked = v.o !== false; } // settings from the first version
+      els.strict.checked = v.strict !== false;
+      if (v.min) els.min.value = v.min;
+      if (v.scan) els.scan.value = v.scan;
+    }
+    const k = JSON.parse(localStorage.getItem('lif.keys') || 'null');
+    if (k) { els.kPexels.value = k.pexels || ''; els.kUnsplash.value = k.unsplash || ''; els.kSi.value = k.si || ''; }
+  } catch (e) { /* storage unavailable */ }
 }
 
 /* ---------- verification queue ---------- */
@@ -281,25 +548,35 @@ async function check(st, it) {
     it.direct = true;
     if (r.bytes) it.bytes = r.bytes;
     if (r.type) it.mime = r.type;
-  } else if (r.reason === 'blocked' && !st.strict) {
-    const m = await loadImage(it.url); // loads the real original, so its size is measured
-    if (!alive(st)) return;
-    if (!m) return hide(st, it, 'unreachable');
-    it.direct = false; it.width = m.w; it.height = m.h;
+  } else if (r.reason === 'blocked' && (it.trusted || !st.strict)) {
+    it.direct = false; // the host refuses one-click saving; confirm the file below
   } else {
     return hide(st, it, r.reason);
   }
-  if (!(it.width > 0 && it.height > 0)) {
-    const m = await loadImage(it.url);
+  const hasDims = it.width > 0 && it.height > 0;
+  if (viewable(it) && (!it.direct || !hasDims)) {
+    const m = await peekSize(it.url);
     if (!alive(st)) return;
     if (!m) return hide(st, it, 'unreachable');
     it.width = m.w; it.height = m.h;
+  } else if (!it.direct && it.alt) {
+    const m = await peekSize(it.alt.url); // a TIFF cannot be read by the browser; confirm its JPEG twin instead
+    if (!alive(st)) return;
+    if (!m) return hide(st, it, 'unreachable');
   }
+  if (!(it.width > 0 && it.height > 0)) return hide(st, it, 'nodims');
   it.state = 'ok';
 }
 
 /* ---------- rendering ---------- */
 function scheduleRender() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+function link(href, text, cls) {
+  const a = document.createElement('a');
+  a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = text;
+  if (cls) a.className = cls;
+  return a;
+}
 
 function card(it) {
   if (it.el) return it.el;
@@ -335,31 +612,30 @@ function card(it) {
   title.className = 'title';
   title.textContent = it.title || '(untitled)';
   title.title = it.title || '';
-  const src2 = document.createElement('div');
-  src2.className = 'meta';
-  src2.textContent = it.source;
+  const who = document.createElement('div');
+  who.className = 'meta';
+  who.textContent = it.source + (it.creator ? ' · ' + it.creator : '');
 
   const acts = document.createElement('div');
   acts.className = 'acts';
-  if (it.direct) {
+  const ping = () => { if (it.ping) fetch(it.ping).catch(() => {}); };
+  if (it.direct && !(it.bytes > BLOB_MAX)) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = 'Download';
-    b.addEventListener('click', () => download(it, b));
+    b.addEventListener('click', () => { ping(); download(it, b); });
     acts.append(b);
+  } else {
+    const a = link(it.url, 'Open file', 'primary');
+    a.addEventListener('click', ping);
+    acts.append(a);
   }
-  const orig = document.createElement('a');
-  orig.href = it.url; orig.target = '_blank'; orig.rel = 'noopener noreferrer'; orig.textContent = 'Original';
-  acts.append(orig);
-  if (it.page) {
-    const pg = document.createElement('a');
-    pg.href = it.page; pg.target = '_blank'; pg.rel = 'noopener noreferrer'; pg.textContent = 'Source page';
-    acts.append(pg);
-  }
-  body.append(dims, meta, title, src2, acts);
+  if (it.alt) acts.append(link(it.alt.url, it.alt.label));
+  if (it.page) acts.append(link(it.page, 'Source page'));
+  body.append(dims, meta, title, who, acts);
   if (!it.direct) {
     const n = document.createElement('div');
     n.className = 'note';
-    n.textContent = 'Host blocks one-click saving: open Original and save it from there.';
+    n.textContent = /tiff?$/.test(it.mime) ? 'TIFF: the file downloads when opened.' : 'Host blocks one-click saving: the file opens in a new tab to save from there.';
     body.append(n);
   }
   el.append(pic, body);
@@ -369,7 +645,7 @@ function card(it) {
 
 function render() {
   if (!S) return;
-  const min = Number(els.min.value) || 0;
+  const min = num(els.min.value);
   const ok = S.items.filter(i => i.state === 'ok');
   const shown = ok.filter(i => i.width * i.height >= min);
   shown.sort((a, b) => (b.width * b.height) - (a.width * a.height) || (b.bytes || 0) - (a.bytes || 0));
@@ -377,26 +653,23 @@ function render() {
 
   const checking = S.items.filter(i => i.state === 'checking').length;
   const h = S.hidden;
-  const hiddenTotal = (h.blocked || 0) + (h.unreachable || 0) + (h.notimage || 0);
-  const reasons = [];
-  if (h.blocked) reasons.push(h.blocked + ' block direct download');
-  if (h.unreachable) reasons.push(h.unreachable + ' unreachable');
-  if (h.notimage) reasons.push(h.notimage + ' not an image file');
+  const labels = { blocked: 'block direct download', unreachable: 'unreachable', notimage: 'not an image file', nodims: 'size unknown' };
+  const reasons = Object.keys(labels).filter(k => h[k]).map(k => h[k] + ' ' + labels[k]);
+  const hiddenTotal = Object.keys(labels).reduce((n, k) => n + (h[k] || 0), 0);
   const small = ok.length - shown.length;
 
   els.status.replaceChildren();
-  const add = (txt, bold, cls) => { const e = document.createElement(bold ? 'b' : 'span'); if (cls) e.className = cls; e.textContent = txt; els.status.append(e); };
-  add(shown.length + ' shown', true);
-  add(' of ' + S.items.length + ' scanned');
-  if (hiddenTotal) add(' · ' + hiddenTotal + ' hidden (' + reasons.join(', ') + ')');
-  if (small) add(' · ' + small + ' below minimum size');
-  if (checking) add(' · checking ' + checking + '…');
-  if (S.busy) add(' · searching…');
-  if (S.c.err) add(' · Wikimedia Commons: ' + S.c.err, false, 'err');
-  if (S.o.err) add(' · Openverse: ' + S.o.err, false, 'err');
+  const put = (txt, bold, cls) => { const e = document.createElement(bold ? 'b' : 'span'); if (cls) e.className = cls; e.textContent = txt; els.status.append(e); };
+  put(shown.length + ' shown', true);
+  put(' of ' + S.items.length + ' scanned');
+  if (hiddenTotal) put(' · ' + hiddenTotal + ' hidden (' + reasons.join(', ') + ')');
+  if (small) put(' · ' + small + ' below minimum size');
+  if (checking) put(' · checking ' + checking + '…');
+  if (S.busy) put(' · searching…');
+  for (const s of SOURCES) { const e = S.on.includes(s.id) && S.src[s.id].err; if (e) put(' · ' + s.name + ': ' + e, false, 'err'); }
 
   els.empty.hidden = !(shown.length === 0 && !checking && !S.busy);
-  const exhausted = (!S.useC || S.c.done) && (!S.useO || S.o.done);
+  const exhausted = S.on.every(id => S.src[id].done);
   els.more.hidden = exhausted;
   els.more.disabled = S.busy;
   els.more.textContent = S.busy ? 'Searching…' : 'Load more';
@@ -409,7 +682,7 @@ async function download(it, btn) {
     const r = await fetch(it.url, { mode: 'cors', referrerPolicy: 'no-referrer' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const type = (r.headers.get('content-type') || it.mime || '').split(';')[0];
-    const total = Number(r.headers.get('content-length')) || 0;
+    const total = num(r.headers.get('content-length'));
     let blob;
     if (r.body && total) {
       const reader = r.body.getReader();
@@ -434,7 +707,7 @@ async function download(it, btn) {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     btn.textContent = 'Saved';
   } catch (e) {
-    btn.textContent = 'Failed, use Original';
+    btn.textContent = 'Failed, use Source page';
   } finally {
     btn.disabled = false;
   }
@@ -444,12 +717,16 @@ async function download(it, btn) {
 async function run() {
   const st = S;
   if (!st || st.busy) return;
-  st.busy = true; st.c.err = ''; st.o.err = '';
+  st.busy = true;
+  for (const id of st.on) st.src[id].err = '';
   scheduleRender();
-  const want = Number(els.scan.value) || 150;
+  const want = num(els.scan.value) || 150;
   const jobs = [];
-  if (st.useC && !st.c.done) jobs.push(commonsBatch(st, want).catch(e => { st.c.err = e.message || 'request failed'; }));
-  if (st.useO && !st.o.done) jobs.push(openverseBatch(st, want).catch(e => { st.o.err = e.message || 'request failed'; }));
+  for (const s of SOURCES) {
+    const ss = st.src[s.id];
+    if (!st.on.includes(s.id) || ss.done) continue;
+    jobs.push(s.run(st, ss, want).catch(e => { ss.err = (e && e.message) || 'request failed'; }).finally(scheduleRender));
+  }
   await Promise.all(jobs);
   st.busy = false;
   scheduleRender();
@@ -458,9 +735,11 @@ async function run() {
 function startSearch() {
   const q = els.q.value.trim();
   if (!q) return;
-  if (!els.srcC.checked && !els.srcO.checked) { els.status.textContent = 'Turn on at least one source.'; return; }
+  const on = SOURCES.filter(s => boxes[s.id].checked).map(s => s.id);
+  if (!on.length) { els.status.textContent = 'Turn on at least one source.'; return; }
   queue.length = 0;
-  S = { q, useC: els.srcC.checked, useO: els.srcO.checked, strict: els.strict.checked, items: [], seen: new Set(), hidden: {}, busy: false, c: { next: 0, done: false, err: '' }, o: { next: 1, done: false, err: '' } };
+  S = { q, on, strict: els.strict.checked, keys: readKeys(), items: [], seen: new Set(), hidden: {}, busy: false, src: {} };
+  for (const s of SOURCES) S.src[s.id] = { next: s.start, done: false, err: '' };
   els.grid.replaceChildren();
   run();
 }
@@ -469,7 +748,8 @@ els.form.addEventListener('submit', e => { e.preventDefault(); saveSettings(); s
 els.more.addEventListener('click', run);
 els.min.addEventListener('change', () => { saveSettings(); scheduleRender(); });
 els.scan.addEventListener('change', saveSettings);
-for (const c of [els.srcC, els.srcO, els.strict]) c.addEventListener('change', () => { saveSettings(); if (S && els.q.value.trim()) startSearch(); });
+for (const k of [els.kPexels, els.kUnsplash, els.kSi]) k.addEventListener('change', saveSettings);
+for (const c of [...Object.values(boxes), els.strict]) c.addEventListener('change', () => { saveSettings(); if (S && els.q.value.trim()) startSearch(); });
 
 const themeBtn = $('#theme');
 const syncTheme = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'; };

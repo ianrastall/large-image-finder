@@ -2,29 +2,28 @@
 
 ## Current state
 
-- `index.html` is complete and deployed through the stock Jekyll Pages workflow.
-- Dark theme is the default, with a Light mode / Dark mode toggle remembered in `localStorage` (`lif.theme`).
-- Footer carries the Ko-fi support line.
+- `index.html` searches nine sources: Wikimedia Commons, Openverse, The Met, Cleveland Museum of Art, SMK, Smithsonian, NASA (no key), and Pexels and Unsplash (free user key, off by default).
+- Dark theme by default with a remembered light option; Ko-fi line in the footer.
+- Deployed by the stock Jekyll Pages workflow; `_config.yml` keeps the docs off the site.
 
 ## Decisions
 
-- Sources are Wikimedia Commons and Openverse because both allow anonymous browser requests. Google's Custom Search JSON API is closed to new customers and ends 1 January 2027; Bing's image API was retired.
-- "Downloadable" means the full-size original answers a CORS request with an image (or octet-stream) content type. With "Only one-click downloads" off, a CORS-blocked image is also accepted if it loads in an `<img>`, and its real dimensions are measured from that load.
-- Sort key: width times height, then bytes.
-- Jekyll was kept because it was already set up. `_config.yml` excludes the Markdown docs and `LICENSE` from the published site.
+- Sources were chosen by testing each API from the live origin (see the table in `AGENTS.md`).
+- "Downloadable": the full-size file answers with an image. Museum, agency and keyed sources are trusted to publish files for download, so a CORS refusal there still shows the image (after its size is read through `<img>`), with Open file instead of Download. Openverse results that refuse CORS are hidden while "Strict Openverse check" is on.
+- Cleveland items point at the full TIFF (largest) and link the print JPEG; the TIFF is confirmed through its JPEG twin because browsers cannot decode TIFF.
+- Direct files over 400 MB open as links rather than being buffered for Download.
+- Skipped: Art Institute of Chicago (requests from the page fail), Library of Congress (thumbnails only in search, slow), Rijksmuseum (several requests per object), Flickr (keys require Pro), Pixabay (full size needs approval), Europeana (needs a key; links to provider files are often broken).
 
 ## Verification done
 
-- jsdom 24 with mocked Commons and Openverse responses: SVG skipped, duplicate URL dropped, 404 / HTML / CORS-blocked results hidden with correct reason counts, missing dimensions measured, order largest first, minimum-size filter, Load more hidden when sources are exhausted. Both settings of "Only one-click downloads" tested.
-- Headless Chromium screenshots of both themes; theme choice persists across reload.
-- Live API calls were NOT tested from the development environment (its network blocks both APIs). The first live search on GitHub Pages is the real test.
+- jsdom with mocked responses for all seven keyless sources, strict on and off: correct order, Open file for Cleveland/NASA, JPEG link for Cleveland, Met objects without public-domain images skipped, Openverse exclusions sent.
+- Live API checks from https://ianrastall.github.io in the desktop app's browser for every source listed above (Pexels and Unsplash checked without a key: the API answers 401 with CORS headers, image hosts allow CORS).
 
 ## Unresolved
 
-- Unknown how many Openverse image hosts send CORS headers. If many Openverse results are hidden as "blocks direct download", that is the cause.
-- Fixed in this pass: the Load more button was visible before any search because `#more{display:block}` overrode `[hidden]`.
+- Pexels and Unsplash adapters have not run with a real key.
+- Smithsonian DEMO_KEY is shared per IP at about 30 requests an hour.
 
 ## Next recommended action
 
-- Run a few real searches on the live page and note the hidden-reason counts in the status line.
-- Possible follow-up: a browser extension that sorts and checks actual Google Images results (discussed, not started).
+- Add a Pexels or Unsplash key under "API keys" and run a search to confirm those adapters.
