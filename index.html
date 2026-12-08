@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Large Image Finder</title>
-<script>try{if(localStorage.getItem("lif.theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#101a3a);--ink:light-dark(#0b1630,#e8ecf6);--muted:light-dark(#55607a,#9aa6c4);--line:light-dark(#d6dbe8,#22305a);--band:#0b1f4b;--accent:#e0115f;--well:light-dark(#e4e8f1,#0a1330);--link:light-dark(#b00c4a,#ff7aa8);--field:light-dark(#ffffff,#0a1330)}
 :root[data-theme=light]{color-scheme:light}
@@ -19,14 +18,26 @@ header{background:var(--band);color:#fff;padding:clamp(20px,3vw,36px) max(4vw,16
 h1{margin:0 0 4px;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:700}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .theme{flex:none;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #3a4f8f;background:transparent;color:#dbe2f5;font-size:14px;cursor:pointer}
-.sub{margin:0 0 18px;color:#b9c4e4;max-width:70ch}
-form{display:flex;flex-wrap:wrap;gap:10px}
+.sub{margin:0 0 18px;color:#b9c4e4;max-width:75ch}
+.row{display:flex;flex-wrap:wrap;gap:10px}
 #q{flex:1 1 320px;height:48px;padding:0 14px;border-radius:8px;border:1px solid light-dark(transparent,#34478a);background:var(--field);color:var(--ink);font-size:17px}
 .go{height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.hint{margin:6px 0 0;font-size:13px;color:#b9c4e4}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.fields label,.keyrow label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#dbe2f5}
+.fields input,.keyrow input{height:40px;padding:0 10px;border-radius:6px;border:1px solid #34478a;background:var(--field);color:var(--ink);font-size:16px}
 .opts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:15px;color:#dbe2f5;align-items:center}
 .opts label{display:inline-flex;gap:7px;align-items:center;min-height:32px;cursor:pointer}
 .opts select{height:34px;border-radius:6px;border:0;padding:0 8px;background:#1b2f66;color:#fff}
 .opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.srcs{margin-top:12px}
+.keys{margin-top:12px;font-size:14px;color:#dbe2f5}
+.keys summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+.keyrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.keybtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.keybtns button{min-height:36px;padding:0 14px;border-radius:7px;border:1px solid #3a4f8f;background:transparent;color:#dbe2f5;font-size:14px;cursor:pointer}
+.keynote{margin:8px 0 0;color:#b9c4e4;max-width:95ch}
+header a{color:#ffb3cf}
 main{padding:18px max(4vw,16px) 40px;max-width:1600px;margin:0 auto}
 #status{min-height:24px;color:var(--muted);font-size:14px;margin-bottom:14px}
 #status b{color:var(--ink)}
@@ -46,84 +57,144 @@ main{padding:18px max(4vw,16px) 40px;max-width:1600px;margin:0 auto}
 .acts button{border:0;background:var(--accent);color:#fff;font-weight:600}
 .acts button:disabled{opacity:.7;cursor:progress}
 .acts a{border:1px solid var(--line);color:var(--ink);background:transparent}
+.acts a.primary{border:0;background:var(--accent);color:#fff;font-weight:600}
 .note{font-size:12px;color:var(--muted)}
 #more{display:block;margin:24px auto 0;min-height:46px;padding:0 28px;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
 #more:disabled{opacity:.6;cursor:progress}
 #empty{padding:40px 0;color:var(--muted);text-align:center}
 footer{border-top:1px solid var(--line);padding:18px max(4vw,16px) 28px;color:var(--muted);font-size:13px;max-width:1600px;margin:0 auto}
 footer p{margin:0 0 8px;max-width:95ch}
-.srcs{margin-top:12px}
-.keys{margin-top:12px;font-size:14px;color:#dbe2f5}
-.keys summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
-.keyrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
-.keyrow label{display:flex;flex-direction:column;gap:4px}
-.keyrow input{height:40px;padding:0 10px;border-radius:6px;border:1px solid #34478a;background:var(--field);color:var(--ink);font-size:16px}
-.keynote{margin:8px 0 0;color:#b9c4e4}
-header a{color:#ffb3cf}
-.acts a.primary{border:0;background:var(--accent);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>Large Image Finder</h1><button class="theme" id="theme" type="button">Light mode</button></div>
-  <p class="sub">Searches open image collections from museums, NASA, Wikimedia, Openverse and (with a free key) Unsplash. Checks each full-size file, hides what can't be fetched, and lists the rest largest first.</p>
-  <form id="f" autocomplete="off">
-    <input id="q" type="search" placeholder="Search images, e.g. lighthouse at night" aria-label="Search terms" required>
-    <button class="go" type="submit">Search</button>
+  <p class="sub">Searches open image collections from museums, libraries, NASA, Wikimedia, Europeana and Openverse. Checks each full-size file, hides what can't be fetched or doesn't match your terms, and lists the rest largest first. Nothing is stored: searches, options and keys are gone when the page closes.</p>
+  <form id="f" autocomplete="off" role="search" novalidate>
+    <div class="row">
+      <input id="q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="All of these words, e.g. lighthouse night" aria-label="All of these words" aria-describedby="qhint">
+      <button class="go" type="submit">Search</button>
+    </div>
+    <p class="hint" id="qhint">Every word must appear. Put a phrase in quotes, put a minus sign before a word to exclude it, and end a word with * to match any ending. Common words such as "the" and "at" are ignored outside quotes.</p>
+    <div class="fields">
+      <label>This exact phrase <input id="phrase" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Also one of these words <input id="any" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>None of these words <input id="none" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Creator or artist <input id="creator" type="text" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="opts">
+      <label>Match words in
+        <select id="match">
+          <option value="title">Titles only</option>
+          <option value="text" selected>Titles, descriptions and tags</option>
+          <option value="loose">Anything the source matched</option>
+        </select>
+      </label>
+      <label>Minimum size
+        <select id="min">
+          <option value="0">Any</option>
+          <option value="1000000">1 MP</option>
+          <option value="4000000">4 MP</option>
+          <option value="12000000">12 MP</option>
+          <option value="24000000">24 MP</option>
+          <option value="50000000">50 MP</option>
+        </select>
+      </label>
+      <label>Orientation
+        <select id="orient">
+          <option value="">Any</option>
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+          <option value="square">Square</option>
+        </select>
+      </label>
+      <label>Format
+        <select id="fmt">
+          <option value="">Any</option>
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+          <option value="tiff">TIFF</option>
+        </select>
+      </label>
+      <label>Licence
+        <select id="lic">
+          <option value="">Any</option>
+          <option value="open">Reusable (no NonCommercial or NoDerivatives terms)</option>
+          <option value="pd">Public domain or CC0 only</option>
+        </select>
+      </label>
+      <label>Scan per source
+        <select id="scan">
+          <option value="100">100</option>
+          <option value="150" selected>150</option>
+          <option value="250">250</option>
+          <option value="500">500</option>
+        </select>
+      </label>
+      <label title="When on, Openverse results are shown only if their host allows one-click download. When off, they are also shown if the image loads; save those from the Open file button."><input type="checkbox" id="strict" checked> Strict Openverse check</label>
+    </div>
   </form>
   <div class="opts srcs" id="srcs" role="group" aria-label="Sources"></div>
-  <div class="opts">
-    <label>Minimum size
-      <select id="min">
-        <option value="0">Any</option>
-        <option value="1000000">1 MP</option>
-        <option value="4000000">4 MP</option>
-        <option value="12000000">12 MP</option>
-        <option value="24000000">24 MP</option>
-        <option value="50000000">50 MP</option>
-      </select>
-    </label>
-    <label>Scan per source
-      <select id="scan">
-        <option value="100">100</option>
-        <option value="150" selected>150</option>
-        <option value="250">250</option>
-        <option value="500">500</option>
-      </select>
-    </label>
-    <label title="When on, Openverse results are shown only if their host allows one-click download. When off, they are also shown if the image loads; save those from the Open file button."><input type="checkbox" id="strict" checked> Strict Openverse check</label>
-  </div>
   <details class="keys">
     <summary>API keys (optional)</summary>
-    <div class="keyrow">
-      <label>Unsplash access key <input id="kUnsplash" type="text" autocomplete="off" spellcheck="false" placeholder="Free from unsplash.com/developers"></label>
+    <div class="keyrow" id="keyrow">
+      <label>Wikimedia client ID <input id="kCommonsId" type="text" autocomplete="off" spellcheck="false" placeholder="OAuth 2 client, client credentials grant"></label>
+      <label>Wikimedia client secret <input id="kCommonsSecret" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Openverse client ID <input id="kOvId" type="text" autocomplete="off" spellcheck="false" placeholder="From the Openverse register endpoint"></label>
+      <label>Openverse client secret <input id="kOvSecret" type="text" autocomplete="off" spellcheck="false"></label>
+      <label>Europeana API key <input id="kEuropeana" type="text" autocomplete="off" spellcheck="false" placeholder="Blank uses the shared demo key"></label>
       <label>Smithsonian (api.data.gov) key <input id="kSi" type="text" autocomplete="off" spellcheck="false" placeholder="Blank uses DEMO_KEY, about 30 requests an hour"></label>
+      <label>Unsplash access key <input id="kUnsplash" type="text" autocomplete="off" spellcheck="false" placeholder="Needed for Unsplash"></label>
+      <label>Harvard Art Museums key <input id="kHarvard" type="text" autocomplete="off" spellcheck="false" placeholder="Needed for Harvard"></label>
     </div>
-    <p class="keynote">Keys are kept only in this browser's local storage and sent only to their own service. Sign up: <a href="https://unsplash.com/developers" target="_blank" rel="noopener">Unsplash</a>, <a href="https://api.data.gov/signup/" target="_blank" rel="noopener">api.data.gov</a>.</p>
+    <div class="keybtns">
+      <button type="button" id="keyLoad">Load keys from file</button>
+      <button type="button" id="keySave">Save keys to file</button>
+      <button type="button" id="keyClear">Clear keys</button>
+      <input type="file" id="keyFile" accept=".json,application/json" hidden>
+      <span id="keyMsg" role="status"></span>
+    </div>
+    <p class="keynote">Keys are held only while this page is open and are sent only to their own service. The page saves nothing; to reuse keys, save them to a file and load that file next time. Wikimedia and Openverse keys raise rate limits (Wikimedia's higher limit applies to established editors). Sign up: <a href="https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2" target="_blank" rel="noopener">Wikimedia OAuth 2 client</a>, <a href="https://api.openverse.org/v1/#tag/auth" target="_blank" rel="noopener">Openverse</a>, <a href="https://pro.europeana.eu/pages/get-api" target="_blank" rel="noopener">Europeana</a>, <a href="https://api.data.gov/signup/" target="_blank" rel="noopener">api.data.gov</a>, <a href="https://unsplash.com/developers" target="_blank" rel="noopener">Unsplash</a>, <a href="https://harvardartmuseums.org/collections/api" target="_blank" rel="noopener">Harvard Art Museums</a>.</p>
   </details>
 </header>
 
 <main>
   <div id="status" role="status" aria-live="polite">Enter a search to begin.</div>
   <div id="grid"></div>
-  <div id="empty" hidden>No downloadable images matched. Try other terms, more sources, a smaller minimum size, or turn off "Strict Openverse check".</div>
+  <div id="empty" hidden>No downloadable images matched. Try fewer or broader terms, "Titles, descriptions and tags" instead of titles only, more sources, looser filters, or turn off "Strict Openverse check".</div>
   <button id="more" type="button" hidden>Load more</button>
 </main>
 
 <footer>
-  <p>Sources, all queried directly from this page: Wikimedia Commons, Openverse, The Metropolitan Museum of Art, Cleveland Museum of Art, SMK (National Gallery of Denmark), Smithsonian Open Access and the NASA Image and Video Library need no key (Smithsonian uses the shared DEMO_KEY unless you add your own). Unsplash needs a free key. When a museum or NASA is searched directly, Openverse skips its copies of that collection to avoid duplicates.</p>
-  <p>Every file is checked before it is shown. Download saves the file in one click where the host allows it. Cleveland and NASA files, and Openverse files when the strict check is off, come from servers that block one-click saving: they get an Open file button instead, which opens the file (or downloads it, for TIFFs) in a new tab. Sizes are pixel counts from the source or measured from the file; sorting is by pixel count, then file size, across everything scanned so far.</p>
-  <p>Licences vary per image (CC0, public domain, CC BY, CC BY-SA, Unsplash licence and others). Check the source page before reuse.</p>
+  <p>Sources, all queried directly from this page. No key: Wikimedia Commons, Openverse, Europeana (shared demo key unless you add your own), The Metropolitan Museum of Art, Cleveland Museum of Art, SMK (National Gallery of Denmark), Smithsonian Open Access (shared DEMO_KEY unless you add your own), NASA Image and Video Library, Wellcome Collection and Minneapolis Institute of Art. Free key: Unsplash and Harvard Art Museums. When a collection is searched directly, Openverse and Europeana skip their copies of it to avoid duplicates.</p>
+  <p>Every source's results are checked against your terms using the titles, descriptions, tags and creator names it returns, so loosely related matches are dropped. Every file is then checked before it is shown. Download saves the file in one click where the host allows it; files from servers that block one-click saving get an Open file button instead. Sorting is by pixel count, then file size, across everything scanned so far.</p>
+  <p>The page keeps no history, suggestions, settings or keys, and asks the browser not to cache search requests.</p>
+  <p>Licences vary per image (CC0, public domain, CC BY, CC BY-SA, Unsplash licence, museum terms and others). Check the source page before reuse.</p>
   <p>If this software saved you a few hours of work, or is something you would have paid $5 for, consider throwing something my way: <a href="https://ko-fi.com/ianrastall" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>.</p>
 </footer>
 
 <script>
 {
 const $ = s => document.querySelector(s);
-const els = { form: $('#f'), q: $('#q'), srcs: $('#srcs'), min: $('#min'), scan: $('#scan'), strict: $('#strict'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty'), kUnsplash: $('#kUnsplash'), kSi: $('#kSi') };
+const els = {
+  form: $('#f'), q: $('#q'), phrase: $('#phrase'), any: $('#any'), none: $('#none'), creator: $('#creator'),
+  match: $('#match'), min: $('#min'), orient: $('#orient'), fmt: $('#fmt'), lic: $('#lic'), scan: $('#scan'), strict: $('#strict'),
+  srcs: $('#srcs'), status: $('#status'), grid: $('#grid'), more: $('#more'), empty: $('#empty'),
+  kCommonsId: $('#kCommonsId'), kCommonsSecret: $('#kCommonsSecret'), kOvId: $('#kOvId'), kOvSecret: $('#kOvSecret'),
+  kEuropeana: $('#kEuropeana'), kSi: $('#kSi'), kUnsplash: $('#kUnsplash'), kHarvard: $('#kHarvard'),
+  keyLoad: $('#keyLoad'), keySave: $('#keySave'), keyClear: $('#keyClear'), keyFile: $('#keyFile'), keyMsg: $('#keyMsg')
+};
+
+// No field may offer history, autofill, spelling or writing suggestions.
+for (const el of document.querySelectorAll('input[type=text]')) {
+  el.autocomplete = 'off';
+  el.spellcheck = false;
+  for (const [k, v] of [['autocapitalize', 'off'], ['autocorrect', 'off'], ['writingsuggestions', 'false'], ['data-1p-ignore', ''], ['data-lpignore', 'true'], ['data-bwignore', ''], ['data-form-type', 'other']]) el.setAttribute(k, v);
+}
 
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'image/avif': 'avif' };
-const OV_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp' };
+const BY_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp' };
+const FMT_MIME = { jpeg: 'image/jpeg', png: 'image/png', tiff: 'image/tiff' };
 const SI_OV = ['air_and_space_museum', 'american_art_museum', 'american_history_museum', 'american_indian_museum', 'gardens', 'anacostia_museum', 'libraries', 'african_american_history_museum', 'african_art_museum', 'national_museum_of_natural_history', 'cooper_hewitt_museum', 'freer_gallery_of_art', 'hirshhorn_museum', 'portrait_gallery', 'postal_museum', 'zoo_and_conservation', 'institution_archives'].map(s => 'smithsonian_' + s);
 const LIMIT = 6;
 const BLOB_MAX = 400e6; // larger direct files are opened as links instead of buffered in memory
@@ -134,8 +205,9 @@ let raf = 0;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const alive = st => st === S;
-const stripTags = s => String(s || '').replace(/<[^>]*>/g, '').trim();
+const stripTags = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const num = v => Number(v) || 0;
+const flat = (...v) => v.flat(Infinity).filter(x => typeof x === 'string' && x).join(' \n ');
 
 function fmtBytes(n) {
   if (!n) return '';
@@ -153,18 +225,161 @@ function fileName(it, type) {
   return base;
 }
 
+function urlType(url) {
+  const m = /\.([a-z0-9]{3,4})(?:$|[?#])/i.exec(url || '');
+  return m ? BY_EXT[m[1].toLowerCase()] || '' : '';
+}
+
+/* ---------- query parsing and matching ---------- */
+const STOP = new Set('a an and are as at be by for from in into is it of on or the to with'.split(' '));
+const norm = s => String(s || '').normalize('NFKD').replace(/\p{M}+/gu, '').replace(/[‘’ʼ`]/g, "'").toLowerCase();
+const words = s => norm(s).split(/[^\p{L}\p{N}*']+/u).map(w => w.replace(/^'+|'+$/g, '').replace(/^\*+/, '')).filter(w => w && w !== '*');
+
+// Splits a field into terms: quoted phrases, -exclusions and single words. A term is a list of words that must appear in order.
+function parseTerms(s) {
+  const out = [];
+  const re = /(-?)"([^"]*)"?|(\S+)/g;
+  let m;
+  while ((m = re.exec(String(s || '')))) {
+    let neg = !!m[1], ws, quoted = m[2] !== undefined;
+    if (quoted) ws = words(m[2]);
+    else {
+      let t = m[3];
+      if (t.length > 1 && t[0] === '-') { neg = true; t = t.slice(1); }
+      ws = words(t);
+    }
+    if (ws.length) out.push({ neg, ws, quoted: quoted || ws.length > 1 });
+  }
+  return out;
+}
+
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Whole-word match, ignoring case and accents; a final s, es or 's is allowed, and a trailing * matches any ending.
+function termRe(ws) {
+  const parts = ws.map((w, i) => {
+    const star = w.endsWith('*');
+    const b = esc(w.replace(/\*+$/, ''));
+    if (star) return b + "[\\p{L}\\p{N}']*";
+    return b + (i === ws.length - 1 ? "(?:'?s|es)?" : '');
+  });
+  return new RegExp('(?<![\\p{L}\\p{N}])' + parts.join('[^\\p{L}\\p{N}]+') + '(?![\\p{L}\\p{N}])', 'u');
+}
+
+function buildQuery() {
+  const main = parseTerms(els.q.value);
+  const all = main.filter(t => !t.neg && (t.quoted || !STOP.has(t.ws[0]))).map(t => t.ws);
+  const phrase = words(els.phrase.value);
+  if (phrase.length) all.push(phrase);
+  const none = main.filter(t => t.neg).map(t => t.ws).concat(parseTerms(els.none.value).map(t => t.ws));
+  const any = parseTerms(els.any.value).filter(t => !t.neg).map(t => t.ws);
+  const creator = words(els.creator.value).filter(w => !STOP.has(w));
+  return {
+    all, none, any, creator, match: els.match.value,
+    allRe: all.map(termRe), noneRe: none.map(termRe), anyRe: any.map(termRe), creatorRe: creator.map(w => termRe([w]))
+  };
+}
+
+function matches(P, it) {
+  const full = norm(flat(it.title, it.titles, it.desc, it.creator));
+  if (P.noneRe.some(r => r.test(full))) return false;
+  if (P.creatorRe.length) {
+    const c = norm(it.creator) || full;
+    if (!P.creatorRe.every(r => r.test(c))) return false;
+  }
+  if (P.match === 'loose') return true;
+  const hay = P.match === 'title' ? norm(flat(it.title, it.titles)) : full;
+  if (!P.allRe.every(r => r.test(hay))) return false;
+  if (P.anyRe.length && !P.anyRe.some(r => r.test(hay))) return false;
+  return true;
+}
+
+// Server-side query strings. Words ending in * are left to the client-side check for sources without prefix search.
+const plainWords = (P, withCreator) => {
+  const ws = P.all.flat();
+  const keep = ws.filter(w => !w.endsWith('*'));
+  const out = (keep.length ? keep : ws.map(w => w.replace(/\*+$/, ''))).filter(Boolean);
+  if (withCreator) out.push(...P.creator.map(w => w.replace(/\*+$/, '')));
+  return out.join(' ');
+};
+const quoteTerm = ws => ws.length > 1 ? '"' + ws.map(w => w.replace(/\*+$/, '')).join(' ') + '"' : ws[0];
+// Lucene / Solr style, for Europeana, Mia and Smithsonian. words() leaves only letters, digits, ' and *, so nothing needs escaping.
+function lucene(P, field, creatorField) {
+  const f = s => field ? field + ':' + s : s;
+  const parts = P.all.map(ws => f(quoteTerm(ws)));
+  if (creatorField && P.creator.length) parts.push(creatorField + ':(' + P.creator.map(w => w.replace(/\*+$/, '')).join(' AND ') + ')');
+  let q = parts.join(' AND ');
+  for (const n of P.none) q += ' AND NOT ' + quoteTerm(n);
+  return q;
+}
+
+/* ---------- licences and filters ---------- */
+function licCat(s) {
+  s = String(s || '').toLowerCase();
+  if (!s) return 'other';
+  if (/(?:^|[^a-z])(?:nc|nd)(?:[^a-z]|$)|non-?commercial|no-?deriv/.test(s)) return 'other';
+  if (/public ?domain|(?:^|[^a-z])pdm?(?:[^a-z]|$)|cc0|cc-0|\/zero\//.test(s)) return 'pd';
+  if (/(?:^|[^a-z])cc[ -]?by(?:[^a-z]|$)|creativecommons\.org\/licenses\/by(?:-sa)?\/|gfdl|free art|(?:^|[^a-z])fal(?:[^a-z]|$)|attribution|(?:^|[^a-z])ogl(?:[^a-z]|$)|open government|unsplash license/.test(s)) return 'open';
+  return 'other';
+}
+
+function shapeOk(f, w, h) {
+  if (!f.orient || !(w > 0 && h > 0)) return true;
+  const r = w / h;
+  if (f.orient === 'landscape') return r > 1;
+  if (f.orient === 'portrait') return r < 1;
+  return r >= 0.9 && r <= 1.1;
+}
+
+// final: the file has been checked, so unknown size or type now counts against it.
+function filtersOk(st, it, final) {
+  const f = st.f;
+  if (f.lic) {
+    const c = licCat(it.license);
+    if (f.lic === 'pd' ? c !== 'pd' : c === 'other') return false;
+  }
+  if (f.fmt) {
+    const t = it.mime || urlType(it.url);
+    if (t ? t !== FMT_MIME[f.fmt] : final) return false;
+  }
+  const hasDims = it.width > 0 && it.height > 0;
+  if (hasDims) {
+    if (it.width * it.height < f.min) return false;
+    if (!shapeOk(f, it.width, it.height)) return false;
+  } else if (it.ar && f.orient && !shapeOk(f, it.ar, 1)) return false;
+  return true;
+}
+
 /* ---------- network helpers ---------- */
 async function getJSON(url, headers) {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), 25000);
   try {
-    const r = await fetch(url, { signal: ac.signal, headers: headers || {} });
+    const r = await fetch(url, { signal: ac.signal, headers: headers || {}, cache: 'no-store' });
     if (!r.ok) { const e = new Error(r.status === 429 ? 'rate limit reached; wait, then press Load more' : (r.status === 401 || r.status === 403) ? 'key missing or rejected' : 'HTTP ' + r.status); e.status = r.status; throw e; }
     return await r.json();
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('timed out');
     throw e;
   } finally { clearTimeout(t); }
+}
+
+// OAuth 2 client-credentials tokens, kept in memory only for as long as the page is open.
+const tokens = {};
+async function bearer(kind, url, id, secret) {
+  if (!id && !secret) return '';
+  if (!id || !secret) throw new Error('needs both the client ID and the client secret');
+  const k = id + '\n' + secret;
+  const t = tokens[kind];
+  if (t && t.k === k && t.exp > Date.now() + 60000) return t.token;
+  let r;
+  try {
+    r = await fetch(url, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'client_credentials', client_id: id, client_secret: secret }) });
+  } catch (e) { throw new Error('token request failed'); }
+  if (!r.ok) throw new Error(r.status === 400 || r.status === 401 ? 'client ID or secret rejected' : 'token request failed (HTTP ' + r.status + ')');
+  const j = await r.json();
+  if (!j.access_token) throw new Error('token request failed');
+  tokens[kind] = { k, token: j.access_token, exp: Date.now() + (num(j.expires_in) || 3600) * 1000 };
+  return j.access_token;
 }
 
 async function pool(list, n, fn) {
@@ -222,24 +437,44 @@ const viewable = it => !/tiff?$/.test(it.mime || '') && !/\.tiff?(?:$|\?)/i.test
 
 /* ---------- sources ---------- */
 async function commonsBatch(st, ss, want) {
+  const P = st.P, f = st.f;
+  const cirrus = (ws, intitle) => (intitle ? 'intitle:' : '') + quoteTerm(ws);
+  const parts = P.all.map(ws => cirrus(ws, P.match === 'title'));
+  if (P.creator.length) parts.push(P.creator.join(' '));
+  for (const n of P.none) parts.push('-' + cirrus(n, false));
+  parts.push(f.fmt ? 'filemime:' + FMT_MIME[f.fmt] : 'filetype:bitmap');
+  // A landscape image of N pixels is wider than sqrt(N); a portrait one is taller.
+  const side = f.min ? Math.floor(Math.sqrt(f.min)) - 1 : 0;
+  if (side > 0 && f.orient === 'landscape') parts.push('filew:>' + side);
+  if (side > 0 && f.orient === 'portrait') parts.push('fileh:>' + side);
+  const token = await bearer('commons', 'https://meta.wikimedia.org/w/rest.php/oauth2/access_token', st.keys.commonsId, st.keys.commonsSecret);
+  const hdr = { 'Api-User-Agent': 'LargeImageFinder/2 (https://github.com/ianrastall/large-image-finder)' };
+  if (token) hdr.Authorization = 'Bearer ' + token;
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
     const p = new URLSearchParams({
-      action: 'query', format: 'json', formatversion: '2', origin: '*',
-      generator: 'search', gsrsearch: st.q + ' filetype:bitmap', gsrnamespace: '6', gsrlimit: '50', gsroffset: String(ss.next),
-      prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName|Artist', iiurlwidth: '480'
+      action: 'query', format: 'json', formatversion: '2',
+      generator: 'search', gsrsearch: parts.join(' '), gsrnamespace: '6', gsrlimit: '50', gsroffset: String(ss.next),
+      prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName|Artist|ImageDescription|ObjectName|Categories', iiurlwidth: '480'
     });
-    const j = await getJSON('https://commons.wikimedia.org/w/api.php?' + p);
+    if (token) p.set('crossorigin', ''); else p.set('origin', '*');
+    let j;
+    try { j = await getJSON('https://commons.wikimedia.org/w/api.php?' + p, hdr); }
+    catch (e) { if (e.status === 401 || e.status === 403) throw new Error('token rejected; check the Wikimedia client ID and secret'); throw e; }
     if (!alive(st)) return;
+    if (j.error) throw new Error(j.error.info || j.error.code || 'search failed');
     const pages = (j.query && j.query.pages) || [];
     for (const pg of pages) {
       const ii = pg.imageinfo && pg.imageinfo[0];
       if (!ii || !ii.url || !/^image\//.test(ii.mime || '') || /svg/.test(ii.mime)) continue;
       const em = ii.extmetadata || {};
+      const ev = k => stripTags(em[k] && em[k].value);
+      const name = String(pg.title || '').replace(/^File:/, '');
       add(st, {
-        source: 'Wikimedia Commons', title: String(pg.title || '').replace(/^File:/, ''), creator: stripTags(em.Artist && em.Artist.value).slice(0, 80),
+        source: 'Wikimedia Commons', title: name, titles: [name.replace(/\.[a-z0-9]{2,5}$/i, ''), ev('ObjectName')], creator: ev('Artist').slice(0, 120),
+        desc: [ev('ImageDescription'), ev('Categories').replace(/\|/g, ' \n ')],
         url: ii.url, thumb: ii.thumburl || '', width: ii.width || 0, height: ii.height || 0, bytes: ii.size || 0, mime: ii.mime,
-        license: stripTags(em.LicenseShortName && em.LicenseShortName.value), page: ii.descriptionurl || '', trusted: true
+        license: ev('LicenseShortName'), page: ii.descriptionurl || '', trusted: true
       });
     }
     got += pages.length;
@@ -249,15 +484,26 @@ async function commonsBatch(st, ss, want) {
 }
 
 async function openverseBatch(st, ss, want) {
-  let got = 0;
+  const P = st.P, f = st.f;
   const excluded = SOURCES.filter(s => st.on.includes(s.id) && s.ov).flatMap(s => s.ov);
+  const pos = P.all.map(quoteTerm).join(' ');
+  const neg = P.none.map(n => '-' + quoteTerm(n)).join(' ');
+  const token = await bearer('openverse', 'https://api.openverse.org/v1/auth_tokens/token/', st.keys.ovId, st.keys.ovSecret);
+  const hdr = token ? { Authorization: 'Bearer ' + token } : {};
+  let got = 0;
   while (got < want && !ss.done && alive(st)) {
-    const p = new URLSearchParams({ q: st.q, page: String(ss.next), page_size: '20', mature: 'false' });
+    const p = new URLSearchParams({ page: String(ss.next), page_size: token ? '100' : '20', mature: 'false' });
+    if (P.match === 'title') p.set('title', pos); else p.set('q', (pos + ' ' + neg).trim());
     if (excluded.length) p.set('excluded_source', excluded.join(','));
+    if (f.lic === 'pd') p.set('license', 'cc0,pdm');
+    else if (f.lic === 'open') p.set('license_type', 'commercial,modification');
+    if (f.fmt === 'jpeg') p.set('extension', 'jpg');
+    else if (f.fmt === 'png') p.set('extension', 'png');
+    if (f.orient) p.set('aspect_ratio', { landscape: 'wide', portrait: 'tall', square: 'square' }[f.orient]);
     let j;
-    try { j = await getJSON('https://api.openverse.org/v1/images/?' + p); }
+    try { j = await getJSON('https://api.openverse.org/v1/images/?' + p, hdr); }
     catch (e) {
-      if ([400, 401, 403].includes(e.status) && ss.next > 1) { ss.done = true; break; } // anonymous depth limit
+      if ([400, 401, 403].includes(e.status) && ss.next > 1) { ss.done = true; break; } // depth limit
       throw e;
     }
     if (!alive(st)) return;
@@ -269,22 +515,60 @@ async function openverseBatch(st, ss, want) {
       const lic = String(x.license || '').toLowerCase();
       add(st, {
         source: 'Openverse' + (x.source ? ' / ' + x.source : ''), title: x.title || '', creator: x.creator || '',
-        url: x.url, thumb: x.thumbnail || '', width: x.width || 0, height: x.height || 0, bytes: x.filesize || 0, mime: OV_TYPES[ft] || '',
+        desc: (x.tags || []).map(t => t && t.name),
+        url: x.url, thumb: x.thumbnail || '', width: x.width || 0, height: x.height || 0, bytes: x.filesize || 0, mime: BY_EXT[ft] || '',
         license: lic ? (lic === 'cc0' || lic === 'pdm' ? lic.toUpperCase() : 'CC ' + lic.toUpperCase()) + (x.license_version ? ' ' + x.license_version : '') : '',
         page: x.foreign_landing_url || '', trusted: false
       });
     }
     got += res.length;
     if (!res.length || ss.next >= (j.page_count || 0)) ss.done = true;
-    else { ss.next++; await sleep(1100); }
+    else { ss.next++; await sleep(token ? 400 : 1100); }
+  }
+}
+
+async function europeanaBatch(st, ss, want) {
+  const P = st.P, f = st.f;
+  let q = lucene(P, P.match === 'title' ? 'title' : '', 'who');
+  for (const s of SOURCES) if (st.on.includes(s.id) && s.eu) for (const dp of s.eu) q += ' AND NOT DATA_PROVIDER:"' + dp + '"';
+  const key = st.keys.europeana || 'api2demo';
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ wskey: key, query: q, rows: String(Math.min(100, want - got)), cursor: ss.next, media: 'true', reusability: 'open', profile: 'minimal' });
+    p.append('qf', 'TYPE:IMAGE');
+    if (f.min >= 4e6) p.append('qf', 'IMAGE_SIZE:extra_large');
+    else if (f.min >= 1e6) { p.append('qf', 'IMAGE_SIZE:large'); p.append('qf', 'IMAGE_SIZE:extra_large'); }
+    if (f.orient === 'landscape' || f.orient === 'portrait') p.append('qf', 'IMAGE_ASPECTRATIO:' + f.orient);
+    if (f.fmt) p.append('qf', 'MIME_TYPE:' + FMT_MIME[f.fmt]);
+    let j;
+    try { j = await getJSON('https://api.europeana.eu/record/v2/search.json?' + p); }
+    catch (e) { if (e.status === 429) throw new Error('rate limit reached' + (st.keys.europeana ? '' : ' for the shared demo key; add your own free key under API keys')); throw e; }
+    if (!alive(st)) return;
+    const items = j.items || [];
+    for (const x of items) {
+      const url = x.edmIsShownBy && x.edmIsShownBy[0];
+      if (!url || /\.(?:pdf|mp4|mp3|svg)(?:$|\?)/i.test(url)) continue;
+      const labels = (x.edmConceptLabel || []).map(l => l && l.def);
+      add(st, {
+        source: 'Europeana' + (x.dataProvider && x.dataProvider[0] ? ' / ' + x.dataProvider[0] : ''), title: (x.title && x.title[0]) || '', titles: x.title || [],
+        creator: (x.dcCreator && x.dcCreator[0]) || '', desc: [x.dcDescription || [], labels],
+        url, thumb: (x.edmPreview && x.edmPreview[0]) || '', width: 0, height: 0, bytes: 0, mime: urlType(url),
+        license: (x.rights && x.rights[0]) || '', page: String(x.guid || '').replace(/\?.*$/, ''), trusted: true
+      });
+    }
+    got += items.length;
+    if (!items.length || !j.nextCursor) ss.done = true;
+    else ss.next = j.nextCursor;
   }
 }
 
 async function metBatch(st, ss, want) {
+  const P = st.P;
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
     const limit = Math.min(50, want - got);
-    const p = new URLSearchParams({ q: st.q, hasImages: 'true', limit: String(limit), offset: String(ss.next) });
+    const p = new URLSearchParams({ q: plainWords(P), hasImages: 'true', limit: String(limit), offset: String(ss.next) });
+    if (P.match === 'title') p.set('title', 'true');
     const url = 'https://collectionapi.metmuseum.org/public/collection/v1.1/search?' + p;
     let j;
     try { j = await getJSON(url); }
@@ -302,6 +586,7 @@ async function metBatch(st, ss, want) {
       if (!alive(st) || !o || !o.isPublicDomain || !o.primaryImage) return;
       add(st, {
         source: 'The Met', title: o.title || '', creator: o.artistDisplayName || '',
+        desc: [o.objectName, o.medium, o.culture, o.period, o.classification, o.department, (o.tags || []).map(t => t && t.term)],
         url: o.primaryImage, thumb: o.primaryImageSmall || '', width: 0, height: 0, bytes: 0, mime: 'image/jpeg',
         license: 'CC0', page: o.objectURL || '', trusted: true
       });
@@ -313,23 +598,28 @@ async function metBatch(st, ss, want) {
 }
 
 async function cmaBatch(st, ss, want) {
+  const P = st.P, f = st.f;
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
     const limit = Math.min(100, want - got);
-    const p = new URLSearchParams({ q: st.q, has_image: '1', cc0: '1', limit: String(limit), skip: String(ss.next) });
+    const p = new URLSearchParams({ has_image: '1', cc0: '1', limit: String(limit), skip: String(ss.next) });
+    p.set(P.match === 'title' ? 'title' : 'q', plainWords(P));
+    if (P.creator.length) p.set('artists', P.creator.join(' '));
     const j = await getJSON('https://openaccess-api.clevelandart.org/api/artworks/?' + p);
     if (!alive(st)) return;
     const data = j.data || [];
     for (const a of data) {
       const im = a.images || {};
-      const best = im.full && im.full.url ? im.full : im.print;
-      if (!best || !best.url) continue;
-      const isFull = best === im.full;
+      const full = im.full && im.full.url ? im.full : null, print = im.print && im.print.url ? im.print : null;
+      const best = f.fmt === 'jpeg' ? print : f.fmt === 'tiff' ? full : full || print;
+      if (!best) continue;
+      const isFull = best === full;
       add(st, {
-        source: 'Cleveland Museum of Art', title: a.title || '', creator: (a.creators && a.creators[0] && a.creators[0].description) || '',
+        source: 'Cleveland Museum of Art', title: a.title || '', creator: (a.creators || []).map(c => c && c.description).filter(Boolean).join('; '),
+        desc: [stripTags(a.description), a.type, a.technique, a.culture || [], a.department],
         url: best.url, thumb: (im.web && im.web.url) || '', width: num(best.width), height: num(best.height), bytes: num(best.filesize),
         mime: isFull ? 'image/tiff' : 'image/jpeg', license: 'CC0', page: a.url || '', trusted: true,
-        alt: isFull && im.print && im.print.url ? { url: im.print.url, label: 'JPEG ' + num(im.print.width) + ' px' } : null
+        alt: isFull && print ? { url: print.url, label: 'JPEG ' + num(print.width) + ' px' } : null
       });
     }
     got += data.length;
@@ -339,18 +629,20 @@ async function cmaBatch(st, ss, want) {
 }
 
 async function smkBatch(st, ss, want) {
+  const P = st.P;
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
     const rows = Math.min(100, want - got);
-    const p = new URLSearchParams({ keys: st.q, filters: '[has_image:true],[public_domain:true]', offset: String(ss.next), rows: String(rows), lang: 'en' });
+    const p = new URLSearchParams({ keys: plainWords(P, true), filters: '[has_image:true],[public_domain:true]', offset: String(ss.next), rows: String(rows), lang: 'en' });
     const j = await getJSON('https://api.smk.dk/api/v1/art/search/?' + p);
     if (!alive(st)) return;
     const items = j.items || [];
     for (const a of items) {
       if (!a.image_native) continue;
-      const pr = a.production && a.production[0];
+      const titles = (a.titles || []).map(t => t && t.title).filter(Boolean);
       add(st, {
-        source: 'SMK', title: (a.titles && a.titles[0] && a.titles[0].title) || '', creator: (pr && pr.creator) || '',
+        source: 'SMK', title: titles[0] || '', titles, creator: (a.production || []).map(p => p && p.creator).filter(Boolean).join('; '),
+        desc: [(a.object_names || []).map(o => o && o.name), a.techniques || [], a.content_description || [], a.content_subject || []],
         url: a.image_native, thumb: a.image_thumbnail || '', width: num(a.image_width), height: num(a.image_height), bytes: num(a.image_size),
         mime: 'image/jpeg', license: 'Public domain', page: a.frontend_url || '', trusted: true,
         fname: (a.object_number || 'smk-image').replace(/[^\w.-]+/g, '_') + '.jpg'
@@ -363,11 +655,13 @@ async function smkBatch(st, ss, want) {
 }
 
 async function siBatch(st, ss, want) {
+  const P = st.P, f = st.f;
   let got = 0;
   const key = st.keys.si || 'DEMO_KEY';
+  const q = lucene(P, '', '') + ' AND online_media_type:"Images"';
   while (got < want && !ss.done && alive(st)) {
     const rows = Math.min(100, want - got);
-    const p = new URLSearchParams({ q: st.q + ' AND online_media_type:"Images"', start: String(ss.next), rows: String(rows), api_key: key });
+    const p = new URLSearchParams({ q, start: String(ss.next), rows: String(rows), api_key: key });
     let j;
     try { j = await getJSON('https://api.si.edu/openaccess/api/v1.0/search?' + p); }
     catch (e) { if (e.status === 429) throw new Error('hourly limit reached' + (st.keys.si ? '' : ' for DEMO_KEY; add your own free key under API keys')); throw e; }
@@ -379,19 +673,23 @@ async function siBatch(st, ss, want) {
       const dnr = c.descriptiveNonRepeating || {};
       const media = (dnr.online_media && dnr.online_media.media) || [];
       if (/^NMNH/.test(dnr.unit_code || '')) continue; // natural-history specimen scans
-      const name = c.freetext && c.freetext.name && c.freetext.name[0] && c.freetext.name[0].content;
+      const ft = c.freetext || {};
+      const names = (ft.name || []).map(n => n && n.content).filter(Boolean);
+      const desc = Object.keys(ft).filter(k => k !== 'name').map(k => (ft[k] || []).map(v => v && v.content));
       for (const m of media) {
         if (m.type !== 'Images' || !m.usage || m.usage.access !== 'CC0') continue;
         const rs = m.resources || [];
-        const res = rs.find(x => /High-resolution JPEG/i.test(x.label)) || rs.find(x => /TIFF/i.test(x.label));
+        const jpg = rs.find(x => /High-resolution JPEG/i.test(x.label)), tif = rs.find(x => /TIFF/i.test(x.label));
+        const res = f.fmt === 'tiff' ? tif || jpg : jpg || tif;
         const screen = rs.find(x => /Screen/i.test(x.label));
         const url = (res && res.url) || m.content;
         if (!url) continue;
+        const isTif = !!(res && /TIFF/i.test(res.label));
         add(st, {
-          source: 'Smithsonian' + (dnr.data_source ? ' / ' + dnr.data_source : ''), title: row.title || '', creator: name || '',
+          source: 'Smithsonian' + (dnr.data_source ? ' / ' + dnr.data_source : ''), title: row.title || '', creator: names.join('; '), desc,
           url, thumb: (screen && screen.url) || m.thumbnail || '', width: num(res && res.width), height: num(res && res.height), bytes: 0,
-          mime: res && /TIFF/i.test(res.label) ? 'image/tiff' : 'image/jpeg', license: 'CC0', page: dnr.record_link || dnr.guid || '', trusted: true,
-          fname: (m.idsId || 'smithsonian-image') + (res && /TIFF/i.test(res.label) ? '.tif' : '.jpg')
+          mime: isTif ? 'image/tiff' : 'image/jpeg', license: 'CC0', page: dnr.record_link || dnr.guid || '', trusted: true,
+          fname: (m.idsId || 'smithsonian-image') + (isTif ? '.tif' : '.jpg')
         });
       }
     }
@@ -402,9 +700,11 @@ async function siBatch(st, ss, want) {
 }
 
 async function nasaBatch(st, ss, want) {
+  const P = st.P;
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
-    const p = new URLSearchParams({ q: st.q, media_type: 'image', page: String(ss.next), page_size: '100' });
+    const p = new URLSearchParams({ media_type: 'image', page: String(ss.next), page_size: '100' });
+    p.set(P.match === 'title' ? 'title' : 'q', plainWords(P));
     const j = await getJSON('https://images-api.nasa.gov/search?' + p);
     if (!alive(st)) return;
     const col = j.collection || {};
@@ -419,8 +719,9 @@ async function nasaBatch(st, ss, want) {
       const prev = links.find(l => l.rel === 'preview');
       add(st, {
         source: 'NASA' + (d.center ? ' / ' + d.center : ''), title: d.title || '', creator: d.photographer || d.secondary_creator || '',
+        desc: [stripTags(d.description), d.keywords || []],
         url: best.href, thumb: (prev && prev.href) || '', width: num(best.width), height: num(best.height), bytes: num(best.size),
-        mime: /\.tiff?$/i.test(best.href) ? 'image/tiff' : /\.png$/i.test(best.href) ? 'image/png' : 'image/jpeg',
+        mime: urlType(best.href) || 'image/jpeg',
         license: 'NASA media (generally public domain)', page: d.nasa_id ? 'https://images.nasa.gov/details/' + encodeURIComponent(d.nasa_id) : '', trusted: true
       });
     }
@@ -431,12 +732,73 @@ async function nasaBatch(st, ss, want) {
   }
 }
 
+const WELLCOME_LIC = { pd: 'pdm,cc-0', open: 'pdm,cc-0,cc-by,ogl,opl' };
+async function wellcomeBatch(st, ss, want) {
+  const P = st.P, f = st.f;
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ query: plainWords(P, true), page: String(ss.next), pageSize: '100', include: 'source.contributors,source.subjects,source.genres' });
+    if (f.lic) p.set('locations.license', WELLCOME_LIC[f.lic]);
+    const j = await getJSON('https://api.wellcomecollection.org/catalogue/v2/images?' + p);
+    if (!alive(st)) return;
+    const res = j.results || [];
+    for (const x of res) {
+      const loc = (x.locations || []).find(l => l && /info\.json$/.test(l.url || ''));
+      if (!loc) continue;
+      const base = loc.url.replace(/\/info\.json$/, '');
+      const src = x.source || {};
+      const lic = loc.license || {};
+      add(st, {
+        source: 'Wellcome Collection', title: src.title || '',
+        creator: (src.contributors || []).map(c => c && c.agent && c.agent.label).filter(Boolean).join('; '),
+        desc: [(src.subjects || []).map(s => s && s.label), (src.genres || []).map(g => g && g.label)],
+        url: base + '/full/full/0/default.jpg', thumb: base + '/full/400,/0/default.jpg', width: 0, height: 0, bytes: 0, ar: num(x.aspectRatio),
+        mime: 'image/jpeg', license: lic.label || lic.id || '', page: src.id ? 'https://wellcomecollection.org/works/' + src.id + '/images?id=' + x.id : '', trusted: true,
+        fname: 'wellcome-' + (x.id || 'image') + '.jpg'
+      });
+    }
+    got += res.length;
+    if (!res.length || ss.next >= num(j.totalPages)) ss.done = true;
+    else ss.next++;
+  }
+}
+
+async function miaBatch(st, ss, want) {
+  const P = st.P;
+  const q = '(' + lucene(P, P.match === 'title' ? 'title' : '', 'artist') + ') AND image:valid AND public_access:1 AND rights_type:"Public Domain"';
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const size = Math.min(100, want - got);
+    const j = await getJSON('https://search.artsmia.org/' + encodeURIComponent(q) + '?size=' + size + '&from=' + ss.next);
+    if (!alive(st)) return;
+    const hits = (j.hits && j.hits.hits) || [];
+    for (const h of hits) {
+      const a = h._source || {};
+      if (!a.id || a.Rights_Image_Display === 'Thumbnail') continue;
+      const host = 'https://' + (a.id % 7) + '.api.artsmia.org/';
+      add(st, {
+        source: 'Minneapolis Institute of Art', title: a.title || '', titles: [a.TitleAlt], creator: a.artist || '',
+        desc: [a.description, a.object_name, a.classification, a.medium, a.style, a.culture, a.country, a.keywords],
+        url: host + 'full/' + a.id + '.jpg', thumb: host + a.id + '.jpg', width: num(a.image_width), height: num(a.image_height), bytes: 0,
+        mime: 'image/jpeg', license: 'Public domain', page: 'https://collections.artsmia.org/art/' + a.id, trusted: true,
+        fname: 'mia-' + (a.accession_number || a.id).toString().replace(/[^\w.-]+/g, '_') + '.jpg'
+      });
+    }
+    got += hits.length;
+    ss.next += hits.length;
+    const total = j.hits && (typeof j.hits.total === 'object' ? j.hits.total.value : j.hits.total);
+    if (!hits.length || ss.next >= num(total)) ss.done = true;
+  }
+}
+
 async function unsplashBatch(st, ss, want) {
   if (!st.keys.unsplash) { ss.done = true; throw new Error('needs a free access key (see API keys)'); }
+  const P = st.P, f = st.f;
   const hdr = { Authorization: 'Client-ID ' + st.keys.unsplash, 'Accept-Version': 'v1' };
   let got = 0;
   while (got < want && !ss.done && alive(st)) {
-    const p = new URLSearchParams({ query: st.q, per_page: '30', page: String(ss.next) });
+    const p = new URLSearchParams({ query: plainWords(P), per_page: '30', page: String(ss.next) });
+    if (f.orient) p.set('orientation', { landscape: 'landscape', portrait: 'portrait', square: 'squarish' }[f.orient]);
     const j = await getJSON('https://api.unsplash.com/search/photos?' + p, hdr);
     if (!alive(st)) return;
     const res = j.results || [];
@@ -445,7 +807,8 @@ async function unsplashBatch(st, ss, want) {
       if (!u.full) continue;
       const dl = x.links && x.links.download_location;
       add(st, {
-        source: 'Unsplash', title: x.alt_description || x.description || '', creator: (x.user && x.user.name) || '',
+        source: 'Unsplash', title: x.description || x.alt_description || '', titles: [x.alt_description], creator: (x.user && x.user.name) || '',
+        desc: [x.alt_description, (x.tags || []).map(t => t && t.title)],
         url: u.full, thumb: u.small || '', width: num(x.width), height: num(x.height), bytes: 0,
         mime: 'image/jpeg', license: 'Unsplash License', page: (x.links && x.links.html) || '', trusted: true,
         fname: 'unsplash-' + x.id + '.jpg',
@@ -458,16 +821,52 @@ async function unsplashBatch(st, ss, want) {
   }
 }
 
+async function harvardBatch(st, ss, want) {
+  if (!st.keys.harvard) { ss.done = true; throw new Error('needs a free API key (see API keys)'); }
+  const P = st.P;
+  let got = 0;
+  while (got < want && !ss.done && alive(st)) {
+    const p = new URLSearchParams({ apikey: st.keys.harvard, hasimage: '1', size: '100', page: String(ss.next), fields: 'objectid,title,people,images,url,classification,medium,culture,period,description,technique' });
+    p.set(P.match === 'title' ? 'title' : 'q', plainWords(P));
+    const j = await getJSON('https://api.harvardartmuseums.org/object?' + p);
+    if (!alive(st)) return;
+    const recs = j.records || [];
+    for (const o of recs) {
+      for (const im of o.images || []) {
+        if (!im || im.imagepermissionlevel !== 0 || !(im.iiifbaseuri || im.baseimageurl)) continue;
+        add(st, {
+          source: 'Harvard Art Museums', title: o.title || '', creator: (o.people || []).map(x => x && x.name).filter(Boolean).join('; '),
+          desc: [o.description, o.classification, o.medium, o.technique, o.culture, o.period],
+          // Size is measured from the file: the service may deliver less than the master's recorded size.
+          url: im.iiifbaseuri ? im.iiifbaseuri + '/full/full/0/default.jpg' : im.baseimageurl, thumb: im.baseimageurl ? im.baseimageurl + '?height=360' : '',
+          width: 0, height: 0, bytes: 0, mime: 'image/jpeg', license: 'Harvard Art Museums terms of use', page: o.url || '', trusted: true,
+          fname: 'harvard-' + (im.imageid || o.objectid) + '.jpg'
+        });
+      }
+    }
+    got += recs.length;
+    if (!recs.length || ss.next >= num(j.info && j.info.pages)) ss.done = true;
+    else ss.next++;
+  }
+}
+
+// fmts: formats the source can return; lic: the most open licence category it offers.
+// ov: its names in Openverse; eu: its data-provider names in Europeana. Both are excluded when the source is searched directly.
 const SOURCES = [
-  { id: 'commons', name: 'Wikimedia Commons', on: true, start: 0, ov: ['wikimedia'], run: commonsBatch },
+  { id: 'commons', name: 'Wikimedia Commons', on: true, start: 0, ov: ['wikimedia'], eu: ['Wikimedia Commons Community'], run: commonsBatch },
   { id: 'openverse', name: 'Openverse', on: true, start: 1, run: openverseBatch },
-  { id: 'met', name: 'The Met', on: true, start: 0, ov: ['met'], run: metBatch },
-  { id: 'cma', name: 'Cleveland Museum of Art', on: true, start: 0, ov: ['clevelandmuseum'], run: cmaBatch },
-  { id: 'smk', name: 'SMK', on: true, start: 0, ov: ['smk'], run: smkBatch },
-  { id: 'si', name: 'Smithsonian', on: true, start: 0, ov: SI_OV, run: siBatch },
+  { id: 'europeana', name: 'Europeana', on: true, start: '*', ov: ['europeana'], run: europeanaBatch },
+  { id: 'met', name: 'The Met', on: true, start: 0, ov: ['met'], fmts: ['jpeg'], run: metBatch },
+  { id: 'cma', name: 'Cleveland Museum of Art', on: true, start: 0, ov: ['clevelandmuseum'], fmts: ['jpeg', 'tiff'], run: cmaBatch },
+  { id: 'smk', name: 'SMK', on: true, start: 0, ov: ['smk'], eu: ['National Gallery of Denmark'], fmts: ['jpeg'], run: smkBatch },
+  { id: 'si', name: 'Smithsonian', on: true, start: 0, ov: SI_OV, fmts: ['jpeg', 'tiff'], run: siBatch },
   { id: 'nasa', name: 'NASA', on: true, start: 1, ov: ['nasa'], run: nasaBatch },
-  { id: 'unsplash', name: 'Unsplash', on: false, start: 1, run: unsplashBatch }
+  { id: 'wellcome', name: 'Wellcome Collection', on: true, start: 1, ov: ['wellcome_collection'], fmts: ['jpeg'], run: wellcomeBatch },
+  { id: 'mia', name: 'Minneapolis Institute of Art', on: true, start: 0, fmts: ['jpeg'], run: miaBatch },
+  { id: 'unsplash', name: 'Unsplash', on: false, start: 1, key: 'unsplash', fmts: ['jpeg'], lic: 'open', run: unsplashBatch },
+  { id: 'harvard', name: 'Harvard Art Museums', on: false, start: 1, key: 'harvard', fmts: ['jpeg'], lic: 'other', run: harvardBatch }
 ];
+const LIC_RANK = { pd: 2, open: 1, other: 0 };
 const boxes = {};
 for (const s of SOURCES) {
   const lab = document.createElement('label');
@@ -478,37 +877,61 @@ for (const s of SOURCES) {
   boxes[s.id] = cb;
 }
 
-/* ---------- settings ---------- */
-function readKeys() { return { unsplash: els.kUnsplash.value.trim(), si: els.kSi.value.trim() }; }
-function saveSettings() {
-  try {
-    const src = {};
-    for (const s of SOURCES) src[s.id] = boxes[s.id].checked;
-    localStorage.setItem('lif.settings', JSON.stringify({ src, min: els.min.value, scan: els.scan.value, strict: els.strict.checked }));
-    localStorage.setItem('lif.keys', JSON.stringify(readKeys()));
-  } catch (e) { /* storage unavailable */ }
+// A source that cannot return anything the filters allow is skipped rather than searched.
+function cannotMatch(s, f) {
+  if (f.fmt && s.fmts && !s.fmts.includes(f.fmt)) return true;
+  if (f.lic && LIC_RANK[s.lic || 'pd'] < LIC_RANK[f.lic]) return true;
+  return false;
 }
-function loadSettings() {
-  try {
-    const v = JSON.parse(localStorage.getItem('lif.settings') || 'null');
-    if (v) {
-      if (v.src) { for (const s of SOURCES) if (typeof v.src[s.id] === 'boolean') boxes[s.id].checked = v.src[s.id]; }
-      else { boxes.commons.checked = v.c !== false; boxes.openverse.checked = v.o !== false; } // settings from the first version
-      els.strict.checked = v.strict !== false;
-      if (v.min) els.min.value = v.min;
-      if (v.scan) els.scan.value = v.scan;
-    }
-    const k = JSON.parse(localStorage.getItem('lif.keys') || 'null');
-    if (k) { els.kUnsplash.value = k.unsplash || ''; els.kSi.value = k.si || ''; }
-  } catch (e) { /* storage unavailable */ }
+
+/* ---------- keys (memory only, or a file the user keeps) ---------- */
+const KEY_FIELDS = { commonsId: 'kCommonsId', commonsSecret: 'kCommonsSecret', ovId: 'kOvId', ovSecret: 'kOvSecret', europeana: 'kEuropeana', si: 'kSi', unsplash: 'kUnsplash', harvard: 'kHarvard' };
+function readKeys() {
+  const k = {};
+  for (const [name, el] of Object.entries(KEY_FIELDS)) k[name] = els[el].value.trim();
+  return k;
 }
+function syncKeyedSources() {
+  const k = readKeys();
+  for (const s of SOURCES) if (s.key && k[s.key] && !boxes[s.id].checked) boxes[s.id].checked = true;
+}
+els.keyLoad.addEventListener('click', () => els.keyFile.click());
+els.keyFile.addEventListener('change', async () => {
+  const file = els.keyFile.files && els.keyFile.files[0];
+  els.keyFile.value = '';
+  if (!file) return;
+  try {
+    const v = JSON.parse(await file.text());
+    if (!v || typeof v !== 'object') throw new Error();
+    for (const [name, el] of Object.entries(KEY_FIELDS)) els[el].value = typeof v[name] === 'string' ? v[name] : '';
+    syncKeyedSources();
+    els.keyMsg.textContent = 'Keys loaded from ' + file.name + '.';
+  } catch (e) { els.keyMsg.textContent = 'That file is not a keys file saved by this page.'; }
+});
+els.keySave.addEventListener('click', () => {
+  const k = readKeys();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(k, null, 2)], { type: 'application/json' }));
+  a.download = 'large-image-finder-keys.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  els.keyMsg.textContent = 'Keys file created. Keep it private.';
+});
+els.keyClear.addEventListener('click', () => {
+  for (const el of Object.values(KEY_FIELDS)) els[el].value = '';
+  for (const k of Object.keys(tokens)) delete tokens[k];
+  els.keyMsg.textContent = 'Keys cleared.';
+});
+for (const el of Object.values(KEY_FIELDS)) els[el].addEventListener('change', syncKeyedSources);
 
 /* ---------- verification queue ---------- */
 function add(st, it) {
   if (st.seen.has(it.url)) return;
   st.seen.add(it.url);
-  it.state = 'checking';
   st.items.push(it);
+  if (!matches(st.P, it)) return hide(st, it, 'nomatch');
+  if (!filtersOk(st, it, false)) return hide(st, it, 'filtered');
+  it.state = 'checking';
   enqueue(() => check(st, it));
 }
 
@@ -521,7 +944,7 @@ function pump() {
   }
 }
 
-function hide(st, it, reason) { it.state = 'hidden'; st.hidden[reason] = (st.hidden[reason] || 0) + 1; }
+function hide(st, it, reason) { it.state = 'hidden'; st.hidden[reason] = (st.hidden[reason] || 0) + 1; scheduleRender(); }
 
 async function check(st, it) {
   if (!alive(st)) return;
@@ -548,11 +971,19 @@ async function check(st, it) {
     if (!m) return hide(st, it, 'unreachable');
   }
   if (!(it.width > 0 && it.height > 0)) return hide(st, it, 'nodims');
+  if (!filtersOk(st, it, true)) return hide(st, it, 'filtered');
   it.state = 'ok';
 }
 
 /* ---------- rendering ---------- */
-function scheduleRender() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+// Renders on the next frame, or after 250 ms when frames are paused (background tab), so the status keeps up.
+function scheduleRender() {
+  if (raf) return;
+  raf = 1;
+  const go = () => { if (!raf) return; raf = 0; render(); };
+  requestAnimationFrame(go);
+  setTimeout(go, 250);
+}
 
 function link(href, text, cls) {
   const a = document.createElement('a');
@@ -590,7 +1021,8 @@ function card(it) {
 
   const meta = document.createElement('div');
   meta.className = 'meta';
-  meta.textContent = [(EXT[it.mime] || '').toUpperCase(), fmtBytes(it.bytes), it.license].filter(Boolean).join(' · ');
+  const lic = /^https?:/.test(it.license) ? it.license.replace(/^https?:\/\/(?:www\.)?/, '').replace(/\/$/, '') : it.license;
+  meta.textContent = [(EXT[it.mime] || '').toUpperCase(), fmtBytes(it.bytes), lic].filter(Boolean).join(' · ');
   const title = document.createElement('div');
   title.className = 'title';
   title.textContent = it.title || '(untitled)';
@@ -601,7 +1033,7 @@ function card(it) {
 
   const acts = document.createElement('div');
   acts.className = 'acts';
-  const ping = () => { if (it.ping) fetch(it.ping).catch(() => {}); };
+  const ping = () => { if (it.ping) fetch(it.ping, { cache: 'no-store' }).catch(() => {}); };
   if (it.direct && !(it.bytes > BLOB_MAX)) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = 'Download';
@@ -628,27 +1060,24 @@ function card(it) {
 
 function render() {
   if (!S) return;
-  const min = num(els.min.value);
-  const ok = S.items.filter(i => i.state === 'ok');
-  const shown = ok.filter(i => i.width * i.height >= min);
+  const shown = S.items.filter(i => i.state === 'ok');
   shown.sort((a, b) => (b.width * b.height) - (a.width * a.height) || (b.bytes || 0) - (a.bytes || 0));
   els.grid.replaceChildren(...shown.map(card));
 
   const checking = S.items.filter(i => i.state === 'checking').length;
   const h = S.hidden;
-  const labels = { blocked: 'block direct download', unreachable: 'unreachable', notimage: 'not an image file', nodims: 'size unknown' };
+  const labels = { nomatch: 'did not match the terms', filtered: 'outside the filters', blocked: 'block direct download', unreachable: 'unreachable', notimage: 'not an image file', nodims: 'size unknown' };
   const reasons = Object.keys(labels).filter(k => h[k]).map(k => h[k] + ' ' + labels[k]);
   const hiddenTotal = Object.keys(labels).reduce((n, k) => n + (h[k] || 0), 0);
-  const small = ok.length - shown.length;
 
   els.status.replaceChildren();
   const put = (txt, bold, cls) => { const e = document.createElement(bold ? 'b' : 'span'); if (cls) e.className = cls; e.textContent = txt; els.status.append(e); };
   put(shown.length + ' shown', true);
   put(' of ' + S.items.length + ' scanned');
   if (hiddenTotal) put(' · ' + hiddenTotal + ' hidden (' + reasons.join(', ') + ')');
-  if (small) put(' · ' + small + ' below minimum size');
   if (checking) put(' · checking ' + checking + '…');
   if (S.busy) put(' · searching…');
+  if (S.skipped.length) put(' · not searched with these filters: ' + S.skipped.join(', '));
   for (const s of SOURCES) { const e = S.on.includes(s.id) && S.src[s.id].err; if (e) put(' · ' + s.name + ': ' + e, false, 'err'); }
 
   els.empty.hidden = !(shown.length === 0 && !checking && !S.busy);
@@ -662,7 +1091,7 @@ async function download(it, btn) {
   btn.disabled = true;
   btn.textContent = 'Downloading…';
   try {
-    const r = await fetch(it.url, { mode: 'cors', referrerPolicy: 'no-referrer' });
+    const r = await fetch(it.url, { mode: 'cors', referrerPolicy: 'no-referrer', cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const type = (r.headers.get('content-type') || it.mime || '').split(';')[0];
     const total = num(r.headers.get('content-length'));
@@ -716,35 +1145,38 @@ async function run() {
 }
 
 function startSearch() {
-  const q = els.q.value.trim();
-  if (!q) return;
-  const on = SOURCES.filter(s => boxes[s.id].checked).map(s => s.id);
-  if (!on.length) { els.status.textContent = 'Turn on at least one source.'; return; }
+  const P = buildQuery();
+  if (!P.all.length) { S = null; els.grid.replaceChildren(); els.more.hidden = true; els.empty.hidden = true; els.status.textContent = 'Enter at least one word or phrase that must appear (common words such as "the" do not count on their own).'; return; }
+  const f = { min: num(els.min.value), orient: els.orient.value, fmt: els.fmt.value, lic: els.lic.value };
+  const chosen = SOURCES.filter(s => boxes[s.id].checked);
+  if (!chosen.length) { els.status.textContent = 'Turn on at least one source.'; return; }
+  const on = chosen.filter(s => !cannotMatch(s, f)).map(s => s.id);
+  const skipped = chosen.filter(s => cannotMatch(s, f)).map(s => s.name);
   queue.length = 0;
-  S = { q, on, strict: els.strict.checked, keys: readKeys(), items: [], seen: new Set(), hidden: {}, busy: false, src: {} };
+  S = { P, f, on, skipped, strict: els.strict.checked, keys: readKeys(), items: [], seen: new Set(), hidden: {}, busy: false, src: {} };
   for (const s of SOURCES) S.src[s.id] = { next: s.start, done: false, err: '' };
   els.grid.replaceChildren();
+  if (!on.length) { scheduleRender(); return; }
   run();
 }
 
-els.form.addEventListener('submit', e => { e.preventDefault(); saveSettings(); startSearch(); });
+els.form.addEventListener('submit', e => { e.preventDefault(); startSearch(); });
 els.more.addEventListener('click', run);
-els.min.addEventListener('change', () => { saveSettings(); scheduleRender(); });
-els.scan.addEventListener('change', saveSettings);
-for (const k of [els.kUnsplash, els.kSi]) k.addEventListener('change', saveSettings);
-for (const c of [...Object.values(boxes), els.strict]) c.addEventListener('change', () => { saveSettings(); if (S && els.q.value.trim()) startSearch(); });
+// Changing a filter or source re-runs the current search, because most filters are also sent to the sources.
+const rerun = () => { if (S) startSearch(); };
+for (const c of [els.match, els.min, els.orient, els.fmt, els.lic, els.strict, ...Object.values(boxes)]) c.addEventListener('change', rerun);
 
 const themeBtn = $('#theme');
 const syncTheme = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'; };
 themeBtn.addEventListener('click', () => {
-  const light = document.documentElement.dataset.theme !== 'light';
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  try { if (light) localStorage.setItem('lif.theme', 'light'); else localStorage.removeItem('lif.theme'); } catch (e) { /* storage unavailable */ }
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   syncTheme();
 });
 syncTheme();
 
-loadSettings();
+// Start clean even if the browser tries to restore earlier field values.
+els.form.reset();
+for (const el of Object.values(KEY_FIELDS)) els[el].value = '';
 els.q.focus();
 }
 </script>
